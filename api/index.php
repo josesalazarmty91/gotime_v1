@@ -4,6 +4,24 @@
 session_start();
 require 'conexion.php';
 
+// Habilitar el registro de errores para el debug
+ini_set('log_errors', 'On');
+ini_set('error_log', 'error_log');
+
+/**
+ * Función de utilidad para registrar datos de error con contexto.
+ * @param string $message Mensaje a registrar.
+ * @param array $context Datos adicionales.
+ */
+function log_error_data($message, $context = []) {
+    $log_message = date('[Y-m-d H:i:s]') . " [DEBUG] " . $message . "\n";
+    if (!empty($context)) {
+        $log_message .= "Context: " . print_r($context, true) . "\n";
+    }
+    error_log($log_message, 3, 'error_log');
+}
+
+
 // --- Cabeceras para permitir peticiones desde cualquier origen (CORS) ---
 header("Access-Control-Allow-Origin: *");
 header("Content-Type: application/json; charset=UTF-8");
@@ -18,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
 
 // --- Enrutador principal de la API ---
 $action = isset($_GET['action']) ? $_GET['action'] : '';
+log_error_data("API Request received", ['action' => $action]);
 
 switch ($action) {
     case 'login': login($pdo); break;
@@ -27,7 +46,7 @@ switch ($action) {
     case 'add_employee': add_employee($pdo); break;
     case 'edit_employee': edit_employee($pdo); break; 
     case 'delete_employee': delete_employee($pdo); break;
-    case 'toggle_employee_status': toggle_employee_status($pdo); break; // NUEVA ACCIÓN
+    case 'toggle_employee_status': toggle_employee_status($pdo); break;
     case 'add_user': add_user($pdo); break;
     case 'edit_user': edit_user($pdo); break;
     case 'delete_user': delete_user($pdo); break;
@@ -35,6 +54,7 @@ switch ($action) {
     case 'edit_department': edit_department($pdo); break;
     case 'delete_department': delete_department($pdo); break;
     case 'get_punctuality_report': get_punctuality_report($pdo); break;
+    case 'get_employee_history': get_employee_history($pdo); break;
     case 'save_facial_descriptor': save_facial_descriptor($pdo); break;
     case 'check_in_out': check_in_out($pdo); break;
     default:
@@ -52,17 +72,51 @@ function login($pdo) {
     if (!isset($data['username']) || !isset($data['password'])) {
         http_response_code(400); echo json_encode(['error' => 'Usuario y contraseña requeridos.']); return;
     }
+    
+    $username = $data['username'];
+    $password = $data['password'];
+
     try {
         $stmt = $pdo->prepare("SELECT u.*, e.nombres, e.apellido_paterno FROM usuarios u LEFT JOIN empleados e ON u.id_empleado = e.id WHERE u.username = ?");
-        $stmt->execute([$data['username']]);
-        $user = $stmt->fetch();
+        $stmt->execute([$username]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($user && password_verify($data['password'], $user['password_hash'])) {
+        $login_success = false;
+        
+        if ($user) {
+            // 1. Intentar la verificación segura con hash
+            if (password_verify($password, $user['password_hash'])) {
+                $login_success = true;
+                log_error_data("Login OK (Hashed)", ['username' => $username]);
+            } else {
+                // 2. [TEMPORAL Y RIESGOSO] Si falla el hash, verificar si es texto plano 
+                if (strlen($user['password_hash']) < 32 && $user['password_hash'] === $password) {
+                    $login_success = true;
+                    log_error_data("Login OK (Plain text, Re-hashing)", ['username' => $username]);
+                    
+                    // 3. Si tiene éxito con texto plano, actualizar a hash (RE-HASHING)
+                    $new_hash = password_hash($password, PASSWORD_DEFAULT);
+                    $update_stmt = $pdo->prepare("UPDATE usuarios SET password_hash = ? WHERE id = ?");
+                    $update_stmt->execute([$new_hash, $user['id']]);
+                    $user['password_hash'] = $new_hash;
+                } else {
+                    log_error_data("Login Failed: Incorrect password", ['username' => $username]);
+                }
+            }
+        } else {
+             log_error_data("Login Failed: User not found", ['username' => $username]);
+        }
+
+
+        if ($login_success) {
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['username'] = $user['username'];
             $_SESSION['role'] = $user['role'];
             $_SESSION['id_empleado'] = $user['id_empleado'];
             $_SESSION['full_name'] = !empty($user['nombres']) ? $user['nombres'] . ' ' . $user['apellido_paterno'] : $user['username'];
+            
+            // Forzar a PHP a guardar la sesión inmediatamente.
+            session_write_close(); 
             
             // No enviar el hash de la contraseña al frontend
             unset($user['password_hash']);
@@ -71,7 +125,8 @@ function login($pdo) {
             http_response_code(401); echo json_encode(['error' => 'Usuario o contraseña incorrectos.']);
         }
     } catch (PDOException $e) {
-        http_response_code(500); echo json_encode(['error' => 'Error en la base de datos: ' . $e->getMessage()]);
+        log_error_data("Database Error during Login", ['error' => $e->getMessage()]);
+        http_response_code(500); echo json_encode(['error' => 'Error en la base de datos al iniciar sesión.']);
     }
 }
 
@@ -89,6 +144,7 @@ function logout() {
  */
 function get_session() {
     if (isset($_SESSION['user_id'])) {
+        log_error_data("Session Active", ['user_id' => $_SESSION['user_id'], 'role' => $_SESSION['role']]);
         echo json_encode([
             'loggedIn' => true, 
             'user' => [
@@ -100,6 +156,7 @@ function get_session() {
             ]
         ]);
     } else {
+        log_error_data("Session Inactive");
         echo json_encode(['loggedIn' => false]);
     }
 }
@@ -115,7 +172,7 @@ function get_initial_data($pdo) {
             SELECT 
                 e.*, 
                 d.nombre as departamento,
-                e.activo, -- AÑADIDO: Estatus de Activo
+                e.activo,
                 CASE WHEN f.id_empleado IS NOT NULL THEN 1 ELSE 0 END AS has_biometric
             FROM empleados e 
             LEFT JOIN departamentos d ON e.id_departamento = d.id
@@ -136,8 +193,75 @@ function get_initial_data($pdo) {
             'facial_descriptors' => $facial_descriptors
         ]);
     } catch (PDOException $e) {
+        log_error_data("Database Error getting initial data", ['error' => $e->getMessage()]);
         http_response_code(500);
         echo json_encode(['error' => 'Error al obtener los datos iniciales: ' . $e->getMessage()]);
+    }
+}
+
+/**
+ * NUEVA FUNCIÓN: Obtiene el historial de asistencia detallado de un empleado para la IA.
+ * @param PDO $pdo Instancia de la conexión a la base de datos.
+ */
+function get_employee_history($pdo) {
+    if (!isset($_GET['employee_id'])) {
+        http_response_code(400);
+        echo json_encode(['error' => 'ID de empleado requerido.']);
+        return;
+    }
+    
+    $employee_id = (int)$_GET['employee_id'];
+    
+    try {
+        // 1. Obtener datos del empleado
+        $sql_employee = "
+            SELECT 
+                e.nombres, 
+                e.apellido_paterno, 
+                e.puesto, 
+                e.hora_entrada_oficial,
+                d.nombre as departamento
+            FROM empleados e 
+            LEFT JOIN departamentos d ON e.id_departamento = d.id
+            WHERE e.id = ?
+        ";
+        $stmt_employee = $pdo->prepare($sql_employee);
+        $stmt_employee->execute([$employee_id]);
+        $employee_data = $stmt_employee->fetch(PDO::FETCH_ASSOC);
+
+        if (!$employee_data) {
+            http_response_code(404);
+            echo json_encode(['error' => 'Empleado no encontrado.']);
+            return;
+        }
+
+        // 2. Obtener historial de asistencia (últimos 90 días)
+        $start_date = date('Y-m-d', strtotime('-90 days'));
+        $end_date = date('Y-m-d');
+        
+        $sql_attendance = "
+            SELECT 
+                DATE(hora_entrada) as fecha, 
+                TIME(hora_entrada) as entrada, 
+                TIME(hora_salida) as salida
+            FROM registros_asistencia 
+            WHERE id_empleado = ? AND hora_entrada >= ?
+            ORDER BY hora_entrada ASC
+        ";
+        $stmt_attendance = $pdo->prepare($sql_attendance);
+        $stmt_attendance->execute([$employee_id, $start_date]);
+        $attendance_history = $stmt_attendance->fetchAll(PDO::FETCH_ASSOC);
+
+        // 3. Devolver datos combinados
+        echo json_encode([
+            'employee' => $employee_data,
+            'history' => $attendance_history
+        ]);
+
+    } catch (PDOException $e) {
+        log_error_data("Database Error getting employee history", ['error' => $e->getMessage()]);
+        http_response_code(500);
+        echo json_encode(['error' => 'Error al obtener el historial: ' . $e->getMessage()]);
     }
 }
 
@@ -181,6 +305,7 @@ function add_employee($pdo) {
         http_response_code(201);
         echo json_encode($new_employee);
     } catch (PDOException $e) {
+        log_error_data("Database Error adding employee", ['error' => $e->getMessage()]);
         http_response_code(500); echo json_encode(['error' => 'Error al registrar el empleado: ' . $e->getMessage()]);
     }
 }
@@ -248,6 +373,7 @@ function edit_employee($pdo) {
         echo json_encode($updated_employee);
 
     } catch (PDOException $e) {
+        log_error_data("Database Error editing employee", ['error' => $e->getMessage()]);
         http_response_code(500); echo json_encode(['error' => 'Error al actualizar el empleado: ' . $e->getMessage()]);
     }
 }
@@ -279,6 +405,7 @@ function toggle_employee_status($pdo) {
         echo json_encode(['success' => "Empleado {$message} con éxito.", 'new_status' => $new_status]);
 
     } catch (PDOException $e) {
+        log_error_data("Database Error toggling employee status", ['error' => $e->getMessage()]);
         http_response_code(500); echo json_encode(['error' => 'Error al actualizar el estado del empleado: ' . $e->getMessage()]);
     }
 }
@@ -306,6 +433,7 @@ function delete_employee($pdo) {
             http_response_code(404); echo json_encode(['error' => 'Empleado no encontrado.']);
         }
     } catch (PDOException $e) {
+        log_error_data("Database Error deleting employee", ['error' => $e->getMessage()]);
         http_response_code(500); echo json_encode(['error' => 'Error al eliminar el empleado: ' . $e->getMessage()]);
     }
 }
@@ -325,6 +453,7 @@ function add_user($pdo) {
         $new_user_id = $pdo->lastInsertId();
         echo json_encode(['id' => $new_user_id, 'username' => $data['username'], 'role' => $data['role'], 'id_empleado' => $id_empleado]);
     } catch (PDOException $e) {
+        log_error_data("Database Error adding user", ['error' => $e->getMessage()]);
         // --- Manejo de error para usuario duplicado ---
         if ($e->errorInfo[1] == 1062) { http_response_code(409); echo json_encode(['error' => 'El nombre de usuario ya existe.']); }
         else { http_response_code(500); echo json_encode(['error' => 'Error al crear el usuario: ' . $e->getMessage()]); }
@@ -357,6 +486,7 @@ function edit_user($pdo) {
         $stmt->execute($params);
         echo json_encode(['success' => true, 'message' => 'Usuario actualizado.']);
     } catch (PDOException $e) {
+        log_error_data("Database Error editing user", ['error' => $e->getMessage()]);
         if ($e->errorInfo[1] == 1062) { http_response_code(409); echo json_encode(['error' => 'El nombre de usuario ya existe.']); }
         else { http_response_code(500); echo json_encode(['error' => 'Error al actualizar el usuario: ' . $e->getMessage()]); }
     }
@@ -375,7 +505,10 @@ function delete_user($pdo) {
         $stmt->execute([$id]);
         if ($stmt->rowCount() > 0) { echo json_encode(['success' => 'Usuario eliminado.']); }
         else { http_response_code(404); echo json_encode(['error' => 'Usuario no encontrado.']); }
-    } catch (PDOException $e) { http_response_code(500); echo json_encode(['error' => 'Error al eliminar el usuario: ' . $e->getMessage()]); }
+    } catch (PDOException $e) { 
+        log_error_data("Database Error deleting user", ['error' => $e->getMessage()]);
+        http_response_code(500); echo json_encode(['error' => 'Error al eliminar el usuario: ' . $e->getMessage()]); 
+    }
 }
 
 /**
@@ -391,6 +524,7 @@ function add_department($pdo) {
         $new_id = $pdo->lastInsertId();
         echo json_encode(['id' => $new_id, 'nombre' => $data['nombre']]);
     } catch (PDOException $e) {
+        log_error_data("Database Error adding department", ['error' => $e->getMessage()]);
         if ($e->errorInfo[1] == 1062) { http_response_code(409); echo json_encode(['error' => 'El departamento ya existe.']); }
         else { http_response_code(500); echo json_encode(['error' => 'Error al crear el departamento: ' . $e->getMessage()]); }
     }
@@ -408,6 +542,7 @@ function edit_department($pdo) {
         $stmt->execute([$data['nombre'], $data['id']]);
         echo json_encode(['success' => true, 'message' => 'Departamento actualizado.']);
     } catch (PDOException $e) {
+        log_error_data("Database Error editing department", ['error' => $e->getMessage()]);
         if ($e->errorInfo[1] == 1062) { http_response_code(409); echo json_encode(['error' => 'El departamento ya existe.']); }
         else { http_response_code(500); echo json_encode(['error' => 'Error al actualizar el departamento: ' . $e->getMessage()]); }
     }
@@ -424,7 +559,10 @@ function delete_department($pdo) {
         $stmt->execute([$id]);
         if ($stmt->rowCount() > 0) { echo json_encode(['success' => 'Departamento eliminado.']); }
         else { http_response_code(404); echo json_encode(['error' => 'Departamento no encontrado.']); }
-    } catch (PDOException $e) { http_response_code(500); echo json_encode(['error' => 'Error al eliminar el departamento: ' . $e->getMessage()]); }
+    } catch (PDOException $e) { 
+        log_error_data("Database Error deleting department", ['error' => $e->getMessage()]);
+        http_response_code(500); echo json_encode(['error' => 'Error al eliminar el departamento: ' . $e->getMessage()]); 
+    }
 }
 
 /**
@@ -517,6 +655,7 @@ function save_facial_descriptor($pdo) {
         http_response_code(201);
         echo json_encode(['success' => true, 'message' => 'Perfil facial registrado con éxito.']);
     } catch (PDOException $e) {
+        log_error_data("Database Error saving facial descriptor", ['error' => $e->getMessage()]);
         http_response_code(500);
         echo json_encode(['error' => 'Error al guardar el perfil facial: ' . $e->getMessage()]);
     }
@@ -553,6 +692,7 @@ function check_in_out($pdo) {
             echo json_encode(['status' => 'success', 'action' => 'check_in', 'timestamp' => $now]);
         }
     } catch (PDOException $e) { 
+        log_error_data("Database Error during check in/out", ['error' => $e->getMessage()]);
         http_response_code(500); 
         echo json_encode(['error' => 'Error al registrar la asistencia: ' . $e->getMessage()]); 
     }

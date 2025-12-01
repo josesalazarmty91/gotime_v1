@@ -5,15 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GoTime - Gestión de Empleados</title>
     
+    <!-- Tailwind CSS para un diseño moderno y responsivo -->
     <script src="https://cdn.tailwindcss.com"></script>
     
+    <!-- Google Fonts: Inter, para una tipografía limpia -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
+    <!-- Librerías para QR, Gráficas y Reconocimiento Facial -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- MEJORA: Se usa la versión completa de face-api.js para asegurar que todos los componentes estén disponibles -->
     <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.js"></script>
 
     <style>
@@ -130,6 +134,7 @@
 </head>
 <body class="antialiased text-slate-800">
 
+    <!-- VISTA DE LOGIN -->
     <div id="login-view" class="min-h-screen flex items-center justify-center bg-gray-100 p-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
         <div class="max-w-md w-full bg-white/90 backdrop-blur-sm p-8 rounded-2xl shadow-2xl text-center">
             <img src="https://grupoamalgama.com.mx/gotime/logo.png" alt="Logo del Sistema GoTime" class="mx-auto h-32 w-auto mb-4">
@@ -151,6 +156,7 @@
         </div>
     </div>
 
+    <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN (Inicialmente oculto) -->
     <div id="app-container" class="min-h-screen hidden">
         <header id="app-header" class="bg-white shadow-md no-print">
             <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
@@ -168,6 +174,7 @@
 
         <main class="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
             
+            <!-- VISTA: PANEL DE CONTROL (DASHBOARD) -->
             <section id="view-dashboard" class="view">
                 <div class="px-4 py-6 sm:px-0">
                     <div id="admin-actions" class="grid grid-cols-1 md:grid-cols-6 gap-6 mb-10">
@@ -177,8 +184,11 @@
                         <button data-view="facial-enrollment" class="nav-button bg-gradient-to-br from-cyan-500 to-blue-500 text-white p-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all flex flex-col items-center justify-center text-lg font-semibold"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>Biometría Facial</button>
                         <button data-view="scanner" class="nav-button bg-gradient-to-br from-green-500 to-teal-600 text-white p-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all flex items-center justify-center text-lg font-semibold"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h-1m-2-13h-1m-2 13.749L12 14.75M5.25 8.25l-1.5 1.5M18.75 8.25l1.5 1.5m-1.5-1.5l-1.5-1.5m-12 3l1.5-1.5M12 21a9 9 0 110-18 9 9 0 010 18z" /></svg>Escanear QR</button>
                         <button data-view="facial-checker" class="nav-button bg-gradient-to-br from-red-500 to-pink-600 text-white p-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all flex items-center justify-center text-lg font-semibold"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg>Checador Facial</button>
+                        <!-- NUEVO BOTÓN PARA ANÁLISIS DE IA -->
+                        <button data-view="ai-analysis" class="nav-button bg-gradient-to-br from-purple-800 to-violet-900 text-white p-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all flex flex-col items-center justify-center text-lg font-semibold md:col-span-1"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm2 14h-4v-4h4v4zm0-6h-4V7h4v3z"/></svg>Análisis Predictivo</button>
                     </div>
 
+                    <!-- INICIO DEL CAMBIO: FILTROS DEL DASHBOARD -->
                     <div id="dashboard-filters" class="bg-white rounded-xl shadow-lg p-6 mb-10">
                         <h3 class="text-xl leading-6 font-bold text-gray-900 mb-4">Filtros de Empleados</h3>
                         <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
@@ -188,6 +198,9 @@
                             <button id="apply-dashboard-filters-btn" class="w-full bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold h-10 mt-6">Aplicar Filtros</button>
                         </div>
                     </div>
+                    <!-- FIN DEL CAMBIO: FILTROS DEL DASHBOARD -->
+
+                    <!-- Tabla de Empleados -->
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-10">
                         <div class="p-6 border-b border-gray-200"><h3 class="text-xl leading-6 font-bold text-gray-900">Lista de Empleados</h3></div>
                         <div class="overflow-x-auto">
@@ -196,7 +209,8 @@
                                     <tr>
                                         <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Empleado</th>
                                         <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Departamento</th>
-                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Estatus</th> <th class="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">Acciones</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Estatus</th> <!-- NUEVA COLUMNA -->
+                                        <th class="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody id="employee-table-body" class="divide-y divide-gray-200"></tbody>
@@ -205,9 +219,46 @@
                     </div>
                 </div>
             </section>
+            
+            <!-- NUEVA VISTA: ANÁLISIS DE IA -->
+            <section id="view-ai-analysis" class="view">
+                 <div class="bg-white p-8 rounded-xl shadow-lg max-w-4xl mx-auto">
+                    <h2 class="text-3xl font-bold mb-6 text-gray-800">Análisis Predictivo (IA)</h2>
+                    <div class="space-y-6">
+                        <div class="flex items-end gap-4">
+                            <div class="flex-grow">
+                                <label for="ai-employee-select" class="block text-sm font-medium text-gray-700">Seleccionar Empleado a Analizar</label>
+                                <select id="ai-employee-select" class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="">-- Seleccione un empleado --</option>
+                                </select>
+                            </div>
+                            <button id="run-analysis-btn" class="bg-purple-600 text-white px-8 py-2.5 rounded-lg hover:bg-purple-700 transition font-semibold disabled:bg-gray-400 disabled:cursor-not-allowed">
+                                Ejecutar Análisis
+                            </button>
+                        </div>
+                        
+                        <div id="ai-analysis-results" class="mt-8 p-6 bg-gray-50 rounded-xl border border-gray-200 min-h-[300px] flex items-center justify-center">
+                            <p id="analysis-placeholder" class="text-gray-500">Seleccione un empleado y haga clic en "Ejecutar Análisis" para generar el informe predictivo.</p>
+                            <div id="analysis-loading" class="flex-col items-center hidden">
+                                <svg class="animate-spin h-8 w-8 text-indigo-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                <p class="mt-2 text-indigo-600 font-medium">Analizando historial con IA...</p>
+                            </div>
+                            <div id="analysis-content" class="w-full hidden">
+                                <!-- El contenido del análisis de Gemini se insertará aquí -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end">
+                        <button data-view="dashboard" class="nav-button bg-slate-200 text-slate-800 px-6 py-3 rounded-lg hover:bg-slate-300 transition font-semibold">Volver al Dashboard</button>
+                    </div>
+                </div>
+            </section>
 
+
+            <!-- VISTA: REPORTES -->
             <section id="view-reports" class="view">
                 <div class="px-4 py-6 sm:px-0">
+                    <!-- Reporte de Puntualidad -->
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-10">
                         <div class="p-6 border-b border-gray-200">
                             <h3 class="text-xl leading-6 font-bold text-gray-900">Reporte de Puntualidad</h3>
@@ -217,6 +268,7 @@
                                 <label for="punctuality-month-picker" class="block text-sm font-medium text-gray-700">Seleccionar Mes</label>
                                 <input type="month" id="punctuality-month-picker" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                             </div>
+                            <!-- INICIO DEL CAMBIO: Filtros de Puntualidad -->
                             <div id="punctuality-department-filter-container">
                                 <label for="punctuality-filter-department" class="block text-sm font-medium text-gray-700">Departamento</label>
                                 <select id="punctuality-filter-department" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
@@ -227,6 +279,7 @@
                                 <select id="punctuality-filter-employee" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                                 </select>
                             </div>
+                            <!-- FIN DEL CAMBIO -->
                             <button id="generate-punctuality-report-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold">Generar Reporte</button>
                              <button id="export-punctuality-csv-btn" class="bg-slate-700 text-white px-4 py-2 rounded-lg hover:bg-slate-800 transition font-semibold flex items-center text-sm hidden">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
@@ -234,9 +287,11 @@
                              </button>
                         </div>
                         <div id="punctuality-report-table-container" class="overflow-x-auto p-6">
-                            </div>
+                            <!-- La tabla del reporte de puntualidad se generará aquí -->
+                        </div>
                     </div>
                     
+                    <!-- Reporte Mensual de Horas -->
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-10">
                         <div class="p-6 border-b border-gray-200">
                             <h3 class="text-xl leading-6 font-bold text-gray-900">Reporte Mensual de Horas</h3>
@@ -246,6 +301,7 @@
                                 <label for="month-picker" class="block text-sm font-medium text-gray-700">Seleccionar Mes</label>
                                 <input type="month" id="month-picker" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                             </div>
+                            <!-- INICIO DEL CAMBIO: Filtros de Reporte Mensual -->
                             <div id="monthly-department-filter-container">
                                 <label for="monthly-filter-department" class="block text-sm font-medium text-gray-700">Departamento</label>
                                 <select id="monthly-filter-department" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
@@ -256,12 +312,15 @@
                                 <select id="monthly-filter-employee" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                                 </select>
                             </div>
-                            <button id="generate-monthly-report-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold">Generar Reporte</button>
+                            <!-- FIN DEL CAMBIO -->
+                             <button id="generate-monthly-report-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold">Generar Reporte</button>
                         </div>
                         <div id="monthly-report-table-container" class="overflow-x-auto p-6">
-                            </div>
+                            <!-- La tabla del reporte mensual se generará aquí -->
+                        </div>
                     </div>
 
+                    <!-- Tabla de Registros de Asistencia -->
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-10">
                         <div class="p-6 border-b border-gray-200 flex justify-between items-center">
                             <h3 class="text-xl leading-6 font-bold text-gray-900">Registros de Asistencia Detallados</h3>
@@ -270,11 +329,12 @@
                                 Exportar a CSV
                             </button>
                         </div>
+                        <!-- SECCIÓN DE FILTROS -->
                         <div id="attendance-filters" class="p-6 bg-gray-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
                             <div class="lg:col-span-1"><label for="filter-start-date" class="block text-sm font-medium text-gray-700">Fecha Inicio</label><input type="date" id="filter-start-date" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></div>
                             <div class="lg:col-span-1"><label for="filter-end-date" class="block text-sm font-medium text-gray-700">Fecha Fin</label><input type="date" id="filter-end-date" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></div>
                             <div id="department-filter-container" class="lg:col-span-1"><label for="filter-department" class="block text-sm font-medium text-gray-700">Departamento</label><select id="filter-department" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></select></div>
-                            <div id="employee-filter-container" class="lg:col-span-1"><label for="filter-employee" class="block text-sm font-medium text-gray-700">Empleado</label><select id="filter-employee" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></select></div>
+                            <div id="employee-filter-container" class="lg:col-span-1"><label for="filter-employee" class="block text-sm font-medium text-gray-700">Empleado</label><select id="filter-employee" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"></select></div>
                             <div class="flex space-x-2 lg:col-span-1"><button id="apply-filters-btn" class="w-full bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold">Filtrar</button><button id="clear-filters-btn" class="w-full bg-slate-300 text-slate-800 px-4 py-2 rounded-lg hover:bg-slate-400 transition font-semibold">Limpiar</button></div>
                         </div>
                         <div class="overflow-x-auto">
@@ -296,6 +356,7 @@
                         </div>
                     </div>
                     
+                    <!-- Gráfica de Asistencia -->
                     <div id="chart-container" class="bg-white rounded-xl shadow-lg p-6">
                         <h3 class="text-xl leading-6 font-bold text-gray-900 mb-4">Comportamiento de Asistencia por Hora</h3>
                         <canvas id="attendanceChart"></canvas>
@@ -303,9 +364,11 @@
                 </div>
             </section>
 
+            <!-- VISTA: GESTIÓN DE USUARIOS -->
             <section id="view-users" class="view">
                 <div class="px-4 py-6 sm:px-0">
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                        <!-- Formulario para agregar usuario -->
                         <div class="lg:col-span-1">
                             <div class="bg-white p-8 rounded-xl shadow-lg">
                                 <h2 class="text-2xl font-bold mb-6 text-gray-800">Crear Nuevo Usuario</h2>
@@ -320,6 +383,7 @@
                                 </form>
                             </div>
                         </div>
+                        <!-- Tabla de usuarios existentes -->
                         <div class="lg:col-span-2">
                              <div class="bg-white rounded-xl shadow-lg overflow-hidden">
                                 <div class="p-6 border-b border-gray-200"><h3 class="text-xl leading-6 font-bold text-gray-900">Usuarios del Sistema</h3></div>
@@ -330,7 +394,8 @@
                 </div>
             </section>
 
-             <section id="view-departments" class="view">
+             <!-- VISTA: GESTIÓN DE DEPARTAMENTOS -->
+            <section id="view-departments" class="view">
                 <div class="px-4 py-6 sm:px-0">
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
                         <div class="lg:col-span-1">
@@ -354,6 +419,7 @@
                 </div>
             </section>
 
+            <!-- VISTA: REGISTRO DE EMPLEADO -->
             <section id="view-register" class="view">
                  <div class="bg-white p-8 rounded-xl shadow-lg max-w-3xl mx-auto">
                     <h2 class="text-3xl font-bold mb-8 text-gray-800">Registrar Nuevo Empleado</h2>
@@ -388,6 +454,7 @@
                 </div>
             </section>
 
+            <!-- VISTA: KARDEX (CREDENCIAL) -->
             <section id="view-kardex" class="view">
                 <div class="max-w-md mx-auto">
                     <div id="kardex-print-area" class="bg-white p-2 rounded-2xl shadow-2xl" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
@@ -410,6 +477,7 @@
                 </div>
             </section>
 
+            <!-- VISTA: ESCÁNER QR -->
             <section id="view-scanner" class="view">
                 <div class="max-w-lg mx-auto bg-white p-4 sm:p-6 rounded-xl shadow-lg">
                     <h2 class="text-2xl font-bold mb-4 text-center">Checador de Asistencia</h2>
@@ -418,6 +486,7 @@
                 </div>
             </section>
 
+            <!-- VISTA: REGISTRO FACIAL -->
             <section id="view-facial-enrollment" class="view">
                  <div class="bg-white p-8 rounded-xl shadow-lg max-w-3xl mx-auto">
                     <h2 class="text-3xl font-bold mb-6 text-gray-800">Registro Biométrico Facial</h2>
@@ -437,6 +506,7 @@
                 </div>
             </section>
 
+            <!-- VISTA: CHECADOR FACIAL -->
             <section id="view-facial-checker" class="view">
                 <div class="max-w-2xl mx-auto bg-white p-4 sm:p-6 rounded-xl shadow-lg">
                     <h2 class="text-2xl font-bold mb-4 text-center">Checador Facial</h2>
@@ -450,6 +520,7 @@
         </main>
     </div>
     
+    <!-- VISTA: PANTALLA DE ÉXITO DE ESCANEO -->
     <section id="view-scan-success" class="view">
         <div class="text-center bg-white p-8 sm:p-12 rounded-2xl shadow-2xl max-w-lg w-full mx-4">
             <img id="success-photo" src="" alt="Foto del empleado" class="w-40 h-40 rounded-full mx-auto mb-4 object-cover border-8 border-white shadow-lg">
@@ -459,6 +530,7 @@
         </div>
     </section>
 
+    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
     <div id="confirmation-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-md mx-auto">
             <h3 id="modal-title" class="text-2xl font-bold text-gray-900"></h3>
@@ -470,6 +542,7 @@
         </div>
     </div>
 
+    <!-- MODAL DE EDICIÓN DE USUARIO -->
     <div id="edit-user-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-md mx-auto">
             <h3 class="text-2xl font-bold text-gray-900 mb-6">Editar Usuario</h3>
@@ -489,7 +562,8 @@
         </div>
     </div>
 
-     <div id="edit-department-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
+     <!-- MODAL DE EDICIÓN DE DEPARTAMENTO -->
+    <div id="edit-department-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-md mx-auto">
             <h3 class="text-2xl font-bold text-gray-900 mb-6">Editar Departamento</h3>
             <form id="edit-department-form">
@@ -505,6 +579,7 @@
         </div>
     </div>
 
+    <!-- MODAL DE EDICIÓN DE EMPLEADO -->
     <div id="edit-employee-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-2xl mx-auto">
             <h3 class="text-2xl font-bold text-gray-900 mb-6">Editar Empleado</h3>
@@ -518,6 +593,7 @@
                     <div><label for="edit-hora_entrada_oficial" class="block text-sm font-medium text-gray-700">Hora de Entrada Oficial</label><input type="time" id="edit-hora_entrada_oficial" name="hora_entrada_oficial" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
                     <div><label for="edit-managerId" class="block text-sm font-medium text-gray-700">Jefe Directo</label><select id="edit-managerId" name="managerId" class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="">N/A</option></select></div>
                     
+                    <!-- ESTATUS ACTIVO EN MODAL -->
                     <div>
                         <label for="edit-activo" class="block text-sm font-medium text-gray-700">Estatus</label>
                         <select id="edit-activo" name="activo" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -525,6 +601,8 @@
                             <option value="0">Inactivo</option>
                         </select>
                     </div>
+                    <!-- FIN ESTATUS ACTIVO -->
+                    
                     <div class="md:col-span-2"><label for="edit-fotografia" class="block text-sm font-medium text-gray-700">Cambiar Fotografía (Opcional)</label><input type="file" id="edit-fotografia" name="fotografia" accept="image/*" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"></div>
                 </div>
                 <div class="mt-8 flex justify-end space-x-4">
@@ -535,10 +613,12 @@
         </div>
     </div>
 
+    <!-- TOAST DE NOTIFICACIÓN -->
     <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden">
         <div id="toast-content" class="px-6 py-4 rounded-lg shadow-lg text-white font-semibold"></div>
     </div>
 
+    <!-- MODAL PARA TOMAR FOTO -->
     <div id="camera-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-lg mx-auto">
             <h3 class="text-xl font-bold text-gray-900 mb-4">Tomar Fotografía</h3>
@@ -558,11 +638,13 @@
         </div>
     </div>
 
+    <!-- NUEVO: MODAL DE AVISO DE PRIVACIDAD BIOMÉTRICO -->
     <div id="privacy-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-2xl mx-auto flex flex-col" style="max-height: 90vh;">
             <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">CONSENTIMIENTO DE USO DE DATOS BIOMÉTRICOS</h3>
             <div id="privacy-content" class="prose max-w-none overflow-y-auto mb-6">
-                </div>
+                <!-- El texto del aviso se insertará aquí dinámicamente -->
+            </div>
             <div class="mt-auto flex justify-end space-x-4 pt-4 border-t">
                 <button id="privacy-cancel-btn" class="bg-slate-200 text-slate-800 px-6 py-2 rounded-lg hover:bg-slate-300 font-semibold">Cancelar</button>
                 <button id="privacy-confirm-btn" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 font-semibold">Aceptar</button>
@@ -576,6 +658,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- ESTADO DE LA APLICACIÓN ---
     const API_URL = 'https://grupoamalgama.com.mx/gotime/api/?action=';
+    const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=`;
+    const apiKey = "AIzaSyBnW_ole6SbUTFzKMw7O9BCDmFfhytYho8"; // La clave será manejada por el canvas en ejecución.
+
     let currentUser = null; 
     let attendanceChart = null;
     let employees = [];
@@ -635,6 +720,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const dashboardFilterStatus = document.getElementById('dashboard-filter-status');
     const applyDashboardFiltersBtn = document.getElementById('apply-dashboard-filters-btn');
     
+    // ELEMENTOS DEL ANÁLISIS DE IA
+    const aiEmployeeSelect = document.getElementById('ai-employee-select');
+    const runAnalysisBtn = document.getElementById('run-analysis-btn');
+    const analysisPlaceholder = document.getElementById('analysis-placeholder');
+    const analysisLoading = document.getElementById('analysis-loading');
+    const analysisContent = document.getElementById('analysis-content');
+
     // --- INICIALIZACIÓN Y SESIÓN ---
     const loadFaceApiModels = async () => {
         if (modelsLoaded) return;
@@ -777,7 +869,32 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (viewId === 'users') renderUsersView();
         if (viewId === 'departments') renderDepartmentsView();
+        if (viewId === 'ai-analysis') renderAIAnalysisView(); // NUEVA VISTA
     };
+    
+    // NUEVA FUNCIÓN: Renderiza la vista de análisis de IA
+    const renderAIAnalysisView = () => {
+        const activeEmployees = employees.filter(e => e.activo == 1);
+        aiEmployeeSelect.innerHTML = '<option value="">-- Seleccione un empleado --</option>';
+        activeEmployees.forEach(emp => {
+            const option = document.createElement('option');
+            option.value = emp.id;
+            option.textContent = `${emp.nombres} ${emp.apellido_paterno} (${emp.puesto})`;
+            aiEmployeeSelect.appendChild(option);
+        });
+
+        // Limpiar resultados anteriores
+        analysisContent.classList.add('hidden');
+        analysisLoading.classList.add('hidden');
+        analysisPlaceholder.classList.remove('hidden');
+        runAnalysisBtn.disabled = true;
+    };
+    
+    aiEmployeeSelect.addEventListener('change', () => {
+        runAnalysisBtn.disabled = !aiEmployeeSelect.value;
+        analysisContent.classList.add('hidden');
+        analysisPlaceholder.classList.remove('hidden');
+    });
 
     // --- LÓGICA DE VISTAS ---
     const renderDashboard = () => {
@@ -993,7 +1110,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </td>
                 <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-600">${emp.departamento || 'N/A'}</div></td>
-                <td class="px-6 py-4 whitespace-nowrap">${statusLabel}</td> <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-4">
+                <td class="px-6 py-4 whitespace-nowrap">${statusLabel}</td> <!-- NUEVA COLUMNA -->
+                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-4">
                     <button data-id="${emp.id}" class="edit-employee-btn text-indigo-600 hover:text-indigo-900 font-semibold">Editar</button>
                     <button data-id="${emp.id}" class="view-kardex-btn text-gray-600 hover:text-gray-900 font-semibold">Credencial</button>
                     ${toggleButton}
@@ -1006,6 +1124,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ------------------------------------------------------------------------------------------------
     // --- FIN: FUNCIONES DE RENDERIZADO MOVIDAS ARRIBA PARA EVITAR ReferenceError ---
     // ------------------------------------------------------------------------------------------------
+
 
     const getFilteredAttendance = () => {
         // Obtener la lista base de empleados que el usuario puede ver
@@ -1422,7 +1541,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         } catch (err) {
             console.error("Error al acceder a la cámara:", err);
-            showToast("No se pudo acceder a la cámara. Revisa los permisos.", "error");
+            showToast("No se pudo acceder a la cámara.", "error");
+            document.getElementById('camera-modal').classList.add('hidden');
         }
     };
 
@@ -1547,7 +1667,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const option = document.createElement('option');
                 option.value = emp.id;
                 option.textContent = `${emp.nombres} ${emp.apellido_paterno}`;
-                selectElement.appendChild(option);
+                employeeSelect.appendChild(option);
             });
         }
 
@@ -1762,6 +1882,124 @@ document.addEventListener('DOMContentLoaded', () => {
             if (isPlaceRole) setTimeout(() => showView('facial-checker'), 2500);
         }
     };
+
+    // --- MÓDULO DE ANÁLISIS DE IA ---
+    runAnalysisBtn.addEventListener('click', async () => {
+        const employeeId = aiEmployeeSelect.value;
+        if (!employeeId) return;
+
+        analysisPlaceholder.classList.add('hidden');
+        analysisContent.classList.add('hidden');
+        analysisLoading.classList.remove('hidden');
+        runAnalysisBtn.disabled = true;
+
+        try {
+            // 1. Obtener historial del empleado
+            const historyResponse = await fetch(`${API_URL}get_employee_history&employee_id=${employeeId}`);
+            if (!historyResponse.ok) throw new Error('Error al obtener el historial de asistencia.');
+            const historyData = await historyResponse.json();
+
+            if (!historyData.history || historyData.history.length === 0) {
+                 analysisContent.innerHTML = `<p class="text-gray-700">No se encontraron registros de asistencia en los últimos 90 días para ${historyData.employee.nombres} ${historyData.employee.apellido_paterno}.</p>`;
+                 analysisContent.classList.remove('hidden');
+                 return;
+            }
+
+            // 2. Formatear datos para Gemini (Texto plano)
+            const employeeInfo = `Empleado: ${historyData.employee.nombres} ${historyData.employee.apellido_paterno}, Puesto: ${historyData.employee.puesto}, Departamento: ${historyData.employee.departamento}, Hora de Entrada Oficial: ${historyData.employee.hora_entrada_oficial}.`;
+            const attendanceTable = historyData.history.map(r => `Fecha: ${r.fecha}, Entrada: ${r.entrada}, Salida: ${r.salida || 'PENDIENTE'}`).join('\n');
+            
+            const systemPrompt = "Eres un analista predictivo de Recursos Humanos de alto nivel. Tu tarea es analizar el historial de asistencia proporcionado. Genera un reporte de riesgo conciso y estructurado, usando el formato Markdown estricto. **No incluyas introducciones ni conclusiones, solo el contenido del reporte**.";
+            
+            const userQuery = `Analiza el siguiente historial de asistencia de 90 días para un empleado. 
+
+${employeeInfo}
+
+Historial de Asistencia:
+${attendanceTable}
+
+Genera un reporte que contenga las siguientes secciones obligatorias:
+1. **Riesgo Predictivo (Alto, Medio o Bajo):** Una sola palabra clave.
+2. **Resumen Ejecutivo:** Un párrafo que califique la puntualidad, el cumplimiento de la jornada y el riesgo de ausentismo.
+3. **Puntos Clave y Datos Duros:** Lista de 3 a 5 puntos que soporten tu análisis, mencionando datos concretos (e.g., número de retardos, porcentaje de jornadas incompletas).`;
+            
+            // 3. Llamar a la API de Gemini
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            // Implementación de reintento con backoff (máximo 3 intentos)
+            const maxRetries = 3;
+            let geminiResult = null;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(GEMINI_API_URL + apiKey, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(`API Error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
+                    }
+                    
+                    const result = await response.json();
+                    geminiResult = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (geminiResult) break;
+
+                } catch (error) {
+                    console.error(`Attempt ${i + 1} failed:`, error);
+                    if (i === maxRetries - 1) throw new Error("Fallo en la comunicación con la API de IA después de múltiples reintentos.");
+                    // Espera exponencial
+                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000));
+                }
+            }
+
+            // 4. Mostrar Resultados
+            if (geminiResult) {
+                // Reemplazar el riesgo predictivo en el encabezado
+                const riskMatch = geminiResult.match(/\*\*Riesgo Predictivo:\*\* (Alto|Medio|Bajo)/);
+                let riskClass = 'text-gray-700';
+                if (riskMatch) {
+                    const risk = riskMatch[1];
+                    if (risk === 'Alto') riskClass = 'text-red-600';
+                    else if (risk === 'Medio') riskClass = 'text-orange-500';
+                    else if (risk === 'Bajo') riskClass = 'text-green-600';
+                }
+
+                // Generar HTML estilizado (usando Tailwind para mejor presentación de Markdown)
+                const markdownToHtml = (markdown) => {
+                    let html = markdown
+                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') // Negritas
+                        .replace(/^- (.*)/gm, '<li>$1</li>') // Listas
+                        .replace(/# (.*)/g, '<h2>$1</h2>') // Headers
+                        .replace(/\n\n/g, '<p>')
+                        .replace(/\n/g, '<br>');
+                    return html;
+                }
+                
+                analysisContent.innerHTML = `
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">${historyData.employee.nombres} ${historyData.employee.apellido_paterno} - <span class="${riskClass}">Análisis de Riesgo</span></h3>
+                    <div class="prose max-w-none text-slate-700">
+                        ${markdownToHtml(geminiResult)}
+                    </div>
+                `;
+                analysisContent.classList.remove('hidden');
+            } else {
+                throw new Error("La IA no devolvió un resultado válido.");
+            }
+
+        } catch (error) {
+            console.error("Error durante el análisis de IA:", error);
+            analysisContent.innerHTML = `<p class="text-red-600">Ocurrió un error: ${error.message}</p><p class="text-gray-500 mt-2">Asegúrate de que la API de Gemini esté configurada correctamente y que haya registros de asistencia.</p>`;
+            analysisContent.classList.remove('hidden');
+        } finally {
+            analysisLoading.classList.add('hidden');
+            runAnalysisBtn.disabled = false;
+        }
+    });
 
     // --- MODALES ---
     const showModal = (title, message, onConfirm) => {
