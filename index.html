@@ -5,19 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GoTime - Gestión de Empleados</title>
     
-    <!-- Tailwind CSS para un diseño moderno y responsivo -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Google Fonts: Inter, para una tipografía limpia -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- Librerías para QR, Gráficas y Reconocimiento Facial -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- MEJORA: Se usa la versión completa de face-api.js para asegurar que todos los componentes estén disponibles -->
     <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.js"></script>
 
     <style>
@@ -134,7 +130,6 @@
 </head>
 <body class="antialiased text-slate-800">
 
-    <!-- VISTA DE LOGIN -->
     <div id="login-view" class="min-h-screen flex items-center justify-center bg-gray-100 p-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
         <div class="max-w-md w-full bg-white/90 backdrop-blur-sm p-8 rounded-2xl shadow-2xl text-center">
             <img src="https://grupoamalgama.com.mx/gotime/logo.png" alt="Logo del Sistema GoTime" class="mx-auto h-32 w-auto mb-4">
@@ -156,7 +151,6 @@
         </div>
     </div>
 
-    <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN (Inicialmente oculto) -->
     <div id="app-container" class="min-h-screen hidden">
         <header id="app-header" class="bg-white shadow-md no-print">
             <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8 flex justify-between items-center">
@@ -174,7 +168,6 @@
 
         <main class="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
             
-            <!-- VISTA: PANEL DE CONTROL (DASHBOARD) -->
             <section id="view-dashboard" class="view">
                 <div class="px-4 py-6 sm:px-0">
                     <div id="admin-actions" class="grid grid-cols-1 md:grid-cols-6 gap-6 mb-10">
@@ -186,18 +179,35 @@
                         <button data-view="facial-checker" class="nav-button bg-gradient-to-br from-red-500 to-pink-600 text-white p-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all flex items-center justify-center text-lg font-semibold"><svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" /></svg>Checador Facial</button>
                     </div>
 
-                    <!-- Tabla de Empleados -->
+                    <div id="dashboard-filters" class="bg-white rounded-xl shadow-lg p-6 mb-10">
+                        <h3 class="text-xl leading-6 font-bold text-gray-900 mb-4">Filtros de Empleados</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                            <div><label for="dashboard-filter-department" class="block text-sm font-medium text-gray-700">Departamento</label><select id="dashboard-filter-department" class="mt-1 block w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"><option value="">Todos los Deptos.</option></select></div>
+                            <div><label for="dashboard-filter-employee" class="block text-sm font-medium text-gray-700">Buscar Empleado</label><select id="dashboard-filter-employee" class="mt-1 block w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"><option value="">Todos los Empleados</option></select></div>
+                            <div><label for="dashboard-filter-status" class="block text-sm font-medium text-gray-700">Estatus</label><select id="dashboard-filter-status" class="mt-1 block w-full px-3 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"><option value="">Todos</option><option value="1">Activo</option><option value="0">Inactivo</option></select></div>
+                            <button id="apply-dashboard-filters-btn" class="w-full bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold h-10 mt-6">Aplicar Filtros</button>
+                        </div>
+                    </div>
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-10">
                         <div class="p-6 border-b border-gray-200"><h3 class="text-xl leading-6 font-bold text-gray-900">Lista de Empleados</h3></div>
-                        <div class="overflow-x-auto"><table class="min-w-full"><tbody id="employee-table-body" class="divide-y divide-gray-200"></tbody></table></div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Empleado</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Departamento</th>
+                                        <th class="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider">Estatus</th> <th class="px-6 py-3 text-right text-xs font-bold text-gray-500 uppercase tracking-wider">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employee-table-body" class="divide-y divide-gray-200"></tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </section>
 
-            <!-- VISTA: REPORTES -->
             <section id="view-reports" class="view">
                 <div class="px-4 py-6 sm:px-0">
-                    <!-- Reporte de Puntualidad -->
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-10">
                         <div class="p-6 border-b border-gray-200">
                             <h3 class="text-xl leading-6 font-bold text-gray-900">Reporte de Puntualidad</h3>
@@ -207,14 +217,26 @@
                                 <label for="punctuality-month-picker" class="block text-sm font-medium text-gray-700">Seleccionar Mes</label>
                                 <input type="month" id="punctuality-month-picker" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                             </div>
-                             <button id="generate-punctuality-report-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold">Generar Reporte</button>
+                            <div id="punctuality-department-filter-container">
+                                <label for="punctuality-filter-department" class="block text-sm font-medium text-gray-700">Departamento</label>
+                                <select id="punctuality-filter-department" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </select>
+                            </div>
+                            <div id="punctuality-employee-filter-container">
+                                <label for="punctuality-filter-employee" class="block text-sm font-medium text-gray-700">Empleado</label>
+                                <select id="punctuality-filter-employee" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </select>
+                            </div>
+                            <button id="generate-punctuality-report-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold">Generar Reporte</button>
+                             <button id="export-punctuality-csv-btn" class="bg-slate-700 text-white px-4 py-2 rounded-lg hover:bg-slate-800 transition font-semibold flex items-center text-sm hidden">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                                Exportar a CSV
+                             </button>
                         </div>
                         <div id="punctuality-report-table-container" class="overflow-x-auto p-6">
-                            <!-- La tabla del reporte de puntualidad se generará aquí -->
-                        </div>
+                            </div>
                     </div>
                     
-                    <!-- Reporte Mensual de Horas -->
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-10">
                         <div class="p-6 border-b border-gray-200">
                             <h3 class="text-xl leading-6 font-bold text-gray-900">Reporte Mensual de Horas</h3>
@@ -224,14 +246,22 @@
                                 <label for="month-picker" class="block text-sm font-medium text-gray-700">Seleccionar Mes</label>
                                 <input type="month" id="month-picker" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
                             </div>
-                             <button id="generate-monthly-report-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold">Generar Reporte</button>
+                            <div id="monthly-department-filter-container">
+                                <label for="monthly-filter-department" class="block text-sm font-medium text-gray-700">Departamento</label>
+                                <select id="monthly-filter-department" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </select>
+                            </div>
+                            <div id="monthly-employee-filter-container">
+                                <label for="monthly-filter-employee" class="block text-sm font-medium text-gray-700">Empleado</label>
+                                <select id="monthly-filter-employee" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                </select>
+                            </div>
+                            <button id="generate-monthly-report-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold">Generar Reporte</button>
                         </div>
                         <div id="monthly-report-table-container" class="overflow-x-auto p-6">
-                            <!-- La tabla del reporte mensual se generará aquí -->
-                        </div>
+                            </div>
                     </div>
 
-                    <!-- Tabla de Registros de Asistencia -->
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-10">
                         <div class="p-6 border-b border-gray-200 flex justify-between items-center">
                             <h3 class="text-xl leading-6 font-bold text-gray-900">Registros de Asistencia Detallados</h3>
@@ -240,7 +270,6 @@
                                 Exportar a CSV
                             </button>
                         </div>
-                        <!-- SECCIÓN DE FILTROS -->
                         <div id="attendance-filters" class="p-6 bg-gray-50 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
                             <div class="lg:col-span-1"><label for="filter-start-date" class="block text-sm font-medium text-gray-700">Fecha Inicio</label><input type="date" id="filter-start-date" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></div>
                             <div class="lg:col-span-1"><label for="filter-end-date" class="block text-sm font-medium text-gray-700">Fecha Fin</label><input type="date" id="filter-end-date" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></div>
@@ -267,7 +296,6 @@
                         </div>
                     </div>
                     
-                    <!-- Gráfica de Asistencia -->
                     <div id="chart-container" class="bg-white rounded-xl shadow-lg p-6">
                         <h3 class="text-xl leading-6 font-bold text-gray-900 mb-4">Comportamiento de Asistencia por Hora</h3>
                         <canvas id="attendanceChart"></canvas>
@@ -275,11 +303,9 @@
                 </div>
             </section>
 
-            <!-- VISTA: GESTIÓN DE USUARIOS -->
             <section id="view-users" class="view">
                 <div class="px-4 py-6 sm:px-0">
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
-                        <!-- Formulario para agregar usuario -->
                         <div class="lg:col-span-1">
                             <div class="bg-white p-8 rounded-xl shadow-lg">
                                 <h2 class="text-2xl font-bold mb-6 text-gray-800">Crear Nuevo Usuario</h2>
@@ -294,7 +320,6 @@
                                 </form>
                             </div>
                         </div>
-                        <!-- Tabla de usuarios existentes -->
                         <div class="lg:col-span-2">
                              <div class="bg-white rounded-xl shadow-lg overflow-hidden">
                                 <div class="p-6 border-b border-gray-200"><h3 class="text-xl leading-6 font-bold text-gray-900">Usuarios del Sistema</h3></div>
@@ -305,8 +330,7 @@
                 </div>
             </section>
 
-             <!-- VISTA: GESTIÓN DE DEPARTAMENTOS -->
-            <section id="view-departments" class="view">
+             <section id="view-departments" class="view">
                 <div class="px-4 py-6 sm:px-0">
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
                         <div class="lg:col-span-1">
@@ -330,7 +354,6 @@
                 </div>
             </section>
 
-            <!-- VISTA: REGISTRO DE EMPLEADO -->
             <section id="view-register" class="view">
                  <div class="bg-white p-8 rounded-xl shadow-lg max-w-3xl mx-auto">
                     <h2 class="text-3xl font-bold mb-8 text-gray-800">Registrar Nuevo Empleado</h2>
@@ -365,7 +388,6 @@
                 </div>
             </section>
 
-            <!-- VISTA: KARDEX (CREDENCIAL) -->
             <section id="view-kardex" class="view">
                 <div class="max-w-md mx-auto">
                     <div id="kardex-print-area" class="bg-white p-2 rounded-2xl shadow-2xl" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
@@ -388,7 +410,6 @@
                 </div>
             </section>
 
-            <!-- VISTA: ESCÁNER QR -->
             <section id="view-scanner" class="view">
                 <div class="max-w-lg mx-auto bg-white p-4 sm:p-6 rounded-xl shadow-lg">
                     <h2 class="text-2xl font-bold mb-4 text-center">Checador de Asistencia</h2>
@@ -397,7 +418,6 @@
                 </div>
             </section>
 
-            <!-- VISTA: REGISTRO FACIAL -->
             <section id="view-facial-enrollment" class="view">
                  <div class="bg-white p-8 rounded-xl shadow-lg max-w-3xl mx-auto">
                     <h2 class="text-3xl font-bold mb-6 text-gray-800">Registro Biométrico Facial</h2>
@@ -417,7 +437,6 @@
                 </div>
             </section>
 
-            <!-- VISTA: CHECADOR FACIAL -->
             <section id="view-facial-checker" class="view">
                 <div class="max-w-2xl mx-auto bg-white p-4 sm:p-6 rounded-xl shadow-lg">
                     <h2 class="text-2xl font-bold mb-4 text-center">Checador Facial</h2>
@@ -431,7 +450,6 @@
         </main>
     </div>
     
-    <!-- VISTA: PANTALLA DE ÉXITO DE ESCANEO -->
     <section id="view-scan-success" class="view">
         <div class="text-center bg-white p-8 sm:p-12 rounded-2xl shadow-2xl max-w-lg w-full mx-4">
             <img id="success-photo" src="" alt="Foto del empleado" class="w-40 h-40 rounded-full mx-auto mb-4 object-cover border-8 border-white shadow-lg">
@@ -441,7 +459,6 @@
         </div>
     </section>
 
-    <!-- MODAL DE CONFIRMACIÓN PERSONALIZADO -->
     <div id="confirmation-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-md mx-auto">
             <h3 id="modal-title" class="text-2xl font-bold text-gray-900"></h3>
@@ -453,7 +470,6 @@
         </div>
     </div>
 
-    <!-- MODAL DE EDICIÓN DE USUARIO -->
     <div id="edit-user-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-md mx-auto">
             <h3 class="text-2xl font-bold text-gray-900 mb-6">Editar Usuario</h3>
@@ -473,8 +489,7 @@
         </div>
     </div>
 
-     <!-- MODAL DE EDICIÓN DE DEPARTAMENTO -->
-    <div id="edit-department-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
+     <div id="edit-department-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-md mx-auto">
             <h3 class="text-2xl font-bold text-gray-900 mb-6">Editar Departamento</h3>
             <form id="edit-department-form">
@@ -490,7 +505,6 @@
         </div>
     </div>
 
-    <!-- MODAL DE EDICIÓN DE EMPLEADO -->
     <div id="edit-employee-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-2xl mx-auto">
             <h3 class="text-2xl font-bold text-gray-900 mb-6">Editar Empleado</h3>
@@ -503,6 +517,14 @@
                     <div><label for="edit-puesto" class="block text-sm font-medium text-gray-700">Puesto</label><input type="text" id="edit-puesto" name="puesto" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
                     <div><label for="edit-hora_entrada_oficial" class="block text-sm font-medium text-gray-700">Hora de Entrada Oficial</label><input type="time" id="edit-hora_entrada_oficial" name="hora_entrada_oficial" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
                     <div><label for="edit-managerId" class="block text-sm font-medium text-gray-700">Jefe Directo</label><select id="edit-managerId" name="managerId" class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="">N/A</option></select></div>
+                    
+                    <div>
+                        <label for="edit-activo" class="block text-sm font-medium text-gray-700">Estatus</label>
+                        <select id="edit-activo" name="activo" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="1">Activo</option>
+                            <option value="0">Inactivo</option>
+                        </select>
+                    </div>
                     <div class="md:col-span-2"><label for="edit-fotografia" class="block text-sm font-medium text-gray-700">Cambiar Fotografía (Opcional)</label><input type="file" id="edit-fotografia" name="fotografia" accept="image/*" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"></div>
                 </div>
                 <div class="mt-8 flex justify-end space-x-4">
@@ -513,12 +535,10 @@
         </div>
     </div>
 
-    <!-- TOAST DE NOTIFICACIÓN -->
     <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden">
         <div id="toast-content" class="px-6 py-4 rounded-lg shadow-lg text-white font-semibold"></div>
     </div>
 
-    <!-- MODAL PARA TOMAR FOTO -->
     <div id="camera-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-lg mx-auto">
             <h3 class="text-xl font-bold text-gray-900 mb-4">Tomar Fotografía</h3>
@@ -538,13 +558,11 @@
         </div>
     </div>
 
-    <!-- NUEVO: MODAL DE AVISO DE PRIVACIDAD BIOMÉTRICO -->
     <div id="privacy-modal" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-white rounded-xl shadow-xl p-8 w-full max-w-2xl mx-auto flex flex-col" style="max-height: 90vh;">
             <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">CONSENTIMIENTO DE USO DE DATOS BIOMÉTRICOS</h3>
             <div id="privacy-content" class="prose max-w-none overflow-y-auto mb-6">
-                <!-- El texto del aviso se insertará aquí dinámicamente -->
-            </div>
+                </div>
             <div class="mt-auto flex justify-end space-x-4 pt-4 border-t">
                 <button id="privacy-cancel-btn" class="bg-slate-200 text-slate-800 px-6 py-2 rounded-lg hover:bg-slate-300 font-semibold">Cancelar</button>
                 <button id="privacy-confirm-btn" class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 font-semibold">Aceptar</button>
@@ -577,6 +595,8 @@ document.addEventListener('DOMContentLoaded', () => {
     
     let lastMatch = { label: null, count: 0 };
     const CONFIRMATION_THRESHOLD = 3; 
+    
+    let punctualityReportData = []; // NUEVO: Almacena los datos del reporte de puntualidad para la exportación.
 
     // --- ELEMENTOS DEL DOM ---
     const loginView = document.getElementById('login-view');
@@ -601,6 +621,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const punctualityMonthPicker = document.getElementById('punctuality-month-picker');
     const generatePunctualityReportBtn = document.getElementById('generate-punctuality-report-btn');
     const punctualityReportContainer = document.getElementById('punctuality-report-table-container');
+    const exportPunctualityCsvBtn = document.getElementById('export-punctuality-csv-btn');
+    
+    // NUEVOS ELEMENTOS PARA FILTROS DE REPORTES
+    const punctualityFilterDepartment = document.getElementById('punctuality-filter-department');
+    const punctualityFilterEmployee = document.getElementById('punctuality-filter-employee');
+    const monthlyFilterDepartment = document.getElementById('monthly-filter-department');
+    const monthlyFilterEmployee = document.getElementById('monthly-filter-employee');
+
+    // NUEVOS ELEMENTOS PARA FILTROS DEL DASHBOARD
+    const dashboardFilterDepartment = document.getElementById('dashboard-filter-department');
+    const dashboardFilterEmployee = document.getElementById('dashboard-filter-employee');
+    const dashboardFilterStatus = document.getElementById('dashboard-filter-status');
+    const applyDashboardFiltersBtn = document.getElementById('apply-dashboard-filters-btn');
     
     // --- INICIALIZACIÓN Y SESIÓN ---
     const loadFaceApiModels = async () => {
@@ -645,7 +678,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok) throw new Error('Error al cargar los datos del servidor.');
             const data = await response.json();
             
-            employees = data.employees.map(emp => ({...emp, id: parseInt(emp.id), managerId: emp.managerId ? parseInt(emp.managerId) : null, id_departamento: emp.id_departamento ? parseInt(emp.id_departamento) : null }));
+            employees = data.employees.map(emp => ({
+                ...emp, 
+                id: parseInt(emp.id), 
+                managerId: emp.managerId ? parseInt(emp.managerId) : null, 
+                id_departamento: emp.id_departamento ? parseInt(emp.id_departamento) : null,
+                activo: parseInt(emp.activo) // AÑADIDO: Estado Activo
+            }));
             users = data.users.map(u => ({...u, id: parseInt(u.id), id_empleado: u.id_empleado ? parseInt(u.id_empleado) : null }));
             attendance = data.attendance.map(att => ({
                 ...att,
@@ -742,21 +781,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- LÓGICA DE VISTAS ---
     const renderDashboard = () => {
-        let visibleEmployees = [];
-        if (currentUser.role === 'admin' || currentUser.role === 'director') {
-            visibleEmployees = employees;
-        } else if (currentUser.role === 'manager') {
-            const managerEmployeeId = parseInt(currentUser.id_empleado);
-            const reportIds = employees.filter(e => e.managerId === managerEmployeeId).map(e => e.id);
-            if (managerEmployeeId && !reportIds.includes(managerEmployeeId)) {
-                reportIds.push(managerEmployeeId);
-            }
-            visibleEmployees = employees.filter(e => reportIds.includes(e.id));
-        } else { 
-            visibleEmployees = employees.filter(e => e.id === currentUser.id_empleado);
-        }
-        renderEmployeeTable(visibleEmployees);
+        const visibleEmployees = getVisibleEmployeesForCurrentUser();
+        
+        // NUEVA LÓGICA DE FILTRADO EN DASHBOARD
+        const filteredEmployees = applyDashboardFilters(visibleEmployees);
+        
+        renderEmployeeTable(filteredEmployees);
+        
+        // Inicializar selectores de filtro del dashboard (solo la primera vez o si la lista cambia)
+        // Se llama aquí para que los filtros se actualicen con los cambios de roles/empleados
+        populateDepartmentSelect(dashboardFilterDepartment, visibleEmployees, true);
+        const selectedDepartmentId = dashboardFilterDepartment.value ? parseInt(dashboardFilterDepartment.value) : null;
+        populateEmployeeSelectForDashboard(dashboardFilterEmployee, visibleEmployees, selectedDepartmentId);
     };
+
+    // NUEVA FUNCIÓN: Lógica de filtrado del Dashboard
+    const applyDashboardFilters = (baseEmployees) => {
+        let filtered = [...baseEmployees];
+        const departmentId = dashboardFilterDepartment.value ? parseInt(dashboardFilterDepartment.value) : null;
+        const employeeId = dashboardFilterEmployee.value ? parseInt(dashboardFilterEmployee.value) : null;
+        const status = dashboardFilterStatus.value !== "" ? parseInt(dashboardFilterStatus.value) : null;
+
+        if (departmentId) {
+            filtered = filtered.filter(emp => emp.id_departamento === departmentId);
+        }
+
+        if (employeeId) {
+            filtered = filtered.filter(emp => emp.id === employeeId);
+        }
+        
+        if (status !== null) {
+            filtered = filtered.filter(emp => emp.activo === status);
+        }
+
+        return filtered;
+    };
+    
+    // NUEVA FUNCIÓN: Lógica para poblar el selector de empleado en Dashboard
+    const populateEmployeeSelectForDashboard = (selectElement, baseVisibleEmployees, departmentId = null) => {
+        const currentSelection = selectElement.value;
+        selectElement.innerHTML = '<option value="">Todos los Empleados</option>';
+        
+        let employeesToList = baseVisibleEmployees;
+        
+        if (departmentId) {
+            employeesToList = baseVisibleEmployees.filter(emp => emp.id_departamento === departmentId);
+        }
+
+        employeesToList.forEach(emp => {
+            const option = document.createElement('option');
+            option.value = emp.id;
+            option.textContent = `${emp.nombres} ${emp.apellido_paterno}`;
+            selectElement.appendChild(option);
+        });
+        
+        if (employeesToList.some(e => e.id == currentSelection) || currentSelection === "") {
+             selectElement.value = currentSelection;
+        }
+    };
+    // FIN NUEVAS FUNCIONES DE FILTRO DASHBOARD
 
     const renderReportsView = () => {
         const canSeeDepartmentFilter = ['admin', 'director'].includes(currentUser.role);
@@ -770,10 +853,29 @@ document.addEventListener('DOMContentLoaded', () => {
         monthPicker.value = `${year}-${month}`;
         punctualityMonthPicker.value = `${year}-${month}`;
 
+        // Ocultar botón de exportar puntualidad al cambiar de vista
+        exportPunctualityCsvBtn.classList.add('hidden');
+
         // MODIFICACIÓN: Poblar los filtros inicialmente
         const initialVisibleEmployees = getVisibleEmployeesForCurrentUser();
         populateDepartmentSelect(filterDepartment, initialVisibleEmployees, true);
-        populateAttendanceUserFilter(initialVisibleEmployees); // Mostrar todos inicialmente
+        
+        // --- CORRECCIÓN: Usar la función con el nombre correcto ---
+        populateEmployeeSelectForReport(filterEmployee, initialVisibleEmployees, null); 
+        // --- FIN CORRECCIÓN ---
+
+        // NUEVO: Inicializar filtros de Reporte Mensual
+        populateDepartmentSelect(monthlyFilterDepartment, initialVisibleEmployees, true);
+        populateEmployeeSelectForReport(monthlyFilterEmployee, initialVisibleEmployees, null);
+        
+        // NUEVO: Inicializar filtros de Reporte de Puntualidad
+        populateDepartmentSelect(punctualityFilterDepartment, initialVisibleEmployees, true);
+        populateEmployeeSelectForReport(punctualityFilterEmployee, initialVisibleEmployees, null);
+        
+        // NUEVO: Asignar listeners de cambio para los filtros de departamento de los reportes
+        monthlyFilterDepartment.addEventListener('change', () => populateEmployeeSelectForReport(monthlyFilterEmployee, initialVisibleEmployees, monthlyFilterDepartment.value ? parseInt(monthlyFilterDepartment.value) : null));
+        punctualityFilterDepartment.addEventListener('change', () => populateEmployeeSelectForReport(punctualityFilterEmployee, initialVisibleEmployees, punctualityFilterDepartment.value ? parseInt(punctualityFilterDepartment.value) : null));
+
 
         applyFiltersAndRender(); // Renderizar tabla y gráfica inicial
     };
@@ -802,6 +904,108 @@ document.addEventListener('DOMContentLoaded', () => {
         // Para otros roles (o si no es manager con empleado vinculado), retornar vacío o según reglas
         return []; 
     }
+    
+    // ------------------------------------------------------------------------------------------------
+    // --- INICIO: FUNCIONES DE RENDERIZADO MOVIDAS ARRIBA PARA EVITAR ReferenceError ---
+    // ------------------------------------------------------------------------------------------------
+
+    const renderPaginationControls = (totalRecords) => {
+        const pageInfo = document.getElementById('page-info');
+        const prevBtn = document.getElementById('prev-page-btn');
+        const nextBtn = document.getElementById('next-page-btn');
+        const paginationContainer = document.getElementById('attendance-pagination');
+
+        if (totalRecords <= recordsPerPage) {
+            paginationContainer.classList.add('hidden');
+            return;
+        }
+        paginationContainer.classList.remove('hidden');
+
+        const totalPages = Math.ceil(totalRecords / recordsPerPage);
+
+        pageInfo.textContent = `Página ${currentPage} de ${totalPages}`;
+
+        prevBtn.disabled = currentPage === 1;
+        nextBtn.disabled = currentPage === totalPages;
+    };
+    
+    const renderAttendanceTable = (fullAttendanceList) => {
+        const attendanceTableBody = document.getElementById('attendance-table-body');
+        attendanceTableBody.innerHTML = '';
+
+        const startIndex = (currentPage - 1) * recordsPerPage;
+        const endIndex = startIndex + recordsPerPage;
+        const paginatedItems = fullAttendanceList.slice(startIndex, endIndex);
+
+        const sortedAttendance = [...paginatedItems].sort((a, b) => (b.checkIn || 0) - (a.checkIn || 0));
+        
+        if (sortedAttendance.length === 0) {
+            attendanceTableBody.innerHTML = '<tr><td colspan="3" class="text-center py-10 text-gray-500">No hay registros que mostrar.</td></tr>';
+        } else {
+            sortedAttendance.forEach(att => {
+                const employee = employees.find(e => e.id === att.employeeId);
+                if (!employee) return;
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition-colors';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap"><div class="flex items-center"><img class="h-10 w-10 rounded-full object-cover mr-4" src="${employee.fotografia}" alt=""><div class="text-sm font-medium text-gray-900">${employee.nombres} ${employee.apellido_paterno}</div></div></td>
+                    <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-600">${att.checkIn ? att.checkIn.toLocaleString('es-MX') : '---'}</div></td>
+                    <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-600">${att.checkOut ? att.checkOut.toLocaleString('es-MX') : '---'}</div></td>
+                `;
+                attendanceTableBody.appendChild(row);
+            });
+        }
+
+        renderPaginationControls(fullAttendanceList.length);
+    };
+
+    const renderEmployeeTable = (employeesToRender) => {
+        const employeeTableBody = document.getElementById('employee-table-body');
+        employeeTableBody.innerHTML = '';
+        employeesToRender.forEach(emp => {
+            const row = document.createElement('tr');
+            row.className = 'hover:bg-gray-50 transition-colors';
+            
+            const biometricIcon = emp.has_biometric == 1
+                ? `<span title="Registro biométrico completo" class="ml-2 inline-block text-green-500"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944a11.954 11.954 0 007.834 3.055a1.944 1.944 0 011.944 1.944v9.012a1.944 1.944 0 01-1.944 1.944c-3.183 0-6.14-1.241-8.334-3.282a11.954 11.954 0 01-8.334 3.282A1.944 1.944 0 010 15.955V6.943a1.944 1.944 0 011.944-1.944c.044 0 .087.002.13.005zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg></span>` 
+                : '';
+                
+            // INICIO DEL CAMBIO: ESTATUS ACTIVO Y BOTÓN DE ACCIÓN
+            const statusLabel = emp.activo == 1 
+                ? `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>`
+                : `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactivo</span>`;
+
+            // El botón de delete se reemplaza por el toggle para el flujo normal
+            const toggleButton = currentUser.role === 'admin' || currentUser.role === 'director'
+                ? (emp.activo == 1 ? 
+                    `<button data-id="${emp.id}" class="toggle-employee-status-btn text-orange-600 hover:text-orange-800 font-semibold">Desactivar</button>` :
+                    `<button data-id="${emp.id}" class="toggle-employee-status-btn text-green-600 hover:text-green-800 font-semibold">Activar</button>`)
+                : '';
+            // FIN DEL CAMBIO
+            
+            row.innerHTML = `
+                <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center">
+                        <img class="h-10 w-10 rounded-full object-cover mr-4" src="${emp.fotografia}" alt="">
+                        <div class="text-sm font-medium text-gray-900 flex items-center">
+                            ${emp.nombres} ${emp.apellido_paterno} ${biometricIcon}
+                        </div>
+                    </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-600">${emp.departamento || 'N/A'}</div></td>
+                <td class="px-6 py-4 whitespace-nowrap">${statusLabel}</td> <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-4">
+                    <button data-id="${emp.id}" class="edit-employee-btn text-indigo-600 hover:text-indigo-900 font-semibold">Editar</button>
+                    <button data-id="${emp.id}" class="view-kardex-btn text-gray-600 hover:text-gray-900 font-semibold">Credencial</button>
+                    ${toggleButton}
+                </td>
+            `;
+            employeeTableBody.appendChild(row);
+        });
+    };
+    
+    // ------------------------------------------------------------------------------------------------
+    // --- FIN: FUNCIONES DE RENDERIZADO MOVIDAS ARRIBA PARA EVITAR ReferenceError ---
+    // ------------------------------------------------------------------------------------------------
 
     const getFilteredAttendance = () => {
         // Obtener la lista base de empleados que el usuario puede ver
@@ -854,86 +1058,6 @@ document.addEventListener('DOMContentLoaded', () => {
         renderAttendanceChart(filteredData);
     };
 
-    const renderEmployeeTable = (employeesToRender) => {
-        const employeeTableBody = document.getElementById('employee-table-body');
-        employeeTableBody.innerHTML = '';
-        employeesToRender.forEach(emp => {
-            const row = document.createElement('tr');
-            row.className = 'hover:bg-gray-50 transition-colors';
-            
-            const biometricIcon = emp.has_biometric == 1
-                ? `<span title="Registro biométrico completo" class="ml-2 inline-block text-green-500"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944a11.954 11.954 0 007.834 3.055a1.944 1.944 0 011.944 1.944v9.012a1.944 1.944 0 01-1.944 1.944c-3.183 0-6.14-1.241-8.334-3.282a11.954 11.954 0 01-8.334 3.282A1.944 1.944 0 010 15.955V6.943a1.944 1.944 0 011.944-1.944c.044 0 .087.002.13.005zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg></span>` 
-                : '';
-
-            row.innerHTML = `
-                <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="flex items-center">
-                        <img class="h-10 w-10 rounded-full object-cover mr-4" src="${emp.fotografia}" alt="">
-                        <div class="text-sm font-medium text-gray-900 flex items-center">
-                            ${emp.nombres} ${emp.apellido_paterno} ${biometricIcon}
-                        </div>
-                    </div>
-                </td>
-                <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-600">${emp.departamento || 'N/A'}</div></td>
-                <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-4">
-                    <button data-id="${emp.id}" class="edit-employee-btn text-indigo-600 hover:text-indigo-900 font-semibold">Editar</button>
-                    <button data-id="${emp.id}" class="view-kardex-btn text-gray-600 hover:text-gray-900 font-semibold">Credencial</button>
-                    ${currentUser.role === 'admin' ? `<button data-id="${emp.id}" class="delete-employee-btn text-red-600 hover:text-red-900 font-semibold">Eliminar</button>` : ''}
-                </td>
-            `;
-            employeeTableBody.appendChild(row);
-        });
-    };
-
-    const renderAttendanceTable = (fullAttendanceList) => {
-        const attendanceTableBody = document.getElementById('attendance-table-body');
-        attendanceTableBody.innerHTML = '';
-
-        const startIndex = (currentPage - 1) * recordsPerPage;
-        const endIndex = startIndex + recordsPerPage;
-        const paginatedItems = fullAttendanceList.slice(startIndex, endIndex);
-
-        const sortedAttendance = [...paginatedItems].sort((a, b) => (b.checkIn || 0) - (a.checkIn || 0));
-        
-        if (sortedAttendance.length === 0) {
-            attendanceTableBody.innerHTML = '<tr><td colspan="3" class="text-center py-10 text-gray-500">No hay registros que mostrar.</td></tr>';
-        } else {
-            sortedAttendance.forEach(att => {
-                const employee = employees.find(e => e.id === att.employeeId);
-                if (!employee) return;
-                const row = document.createElement('tr');
-                row.className = 'hover:bg-gray-50 transition-colors';
-                row.innerHTML = `
-                    <td class="px-6 py-4 whitespace-nowrap"><div class="flex items-center"><img class="h-10 w-10 rounded-full object-cover mr-4" src="${employee.fotografia}" alt=""><div class="text-sm font-medium text-gray-900">${employee.nombres} ${employee.apellido_paterno}</div></div></td>
-                    <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-600">${att.checkIn ? att.checkIn.toLocaleString('es-MX') : '---'}</div></td>
-                    <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm text-gray-600">${att.checkOut ? att.checkOut.toLocaleString('es-MX') : '---'}</div></td>
-                `;
-                attendanceTableBody.appendChild(row);
-            });
-        }
-
-        renderPaginationControls(fullAttendanceList.length);
-    };
-
-    const renderPaginationControls = (totalRecords) => {
-        const pageInfo = document.getElementById('page-info');
-        const prevBtn = document.getElementById('prev-page-btn');
-        const nextBtn = document.getElementById('next-page-btn');
-        const paginationContainer = document.getElementById('attendance-pagination');
-
-        if (totalRecords <= recordsPerPage) {
-            paginationContainer.classList.add('hidden');
-            return;
-        }
-        paginationContainer.classList.remove('hidden');
-
-        const totalPages = Math.ceil(totalRecords / recordsPerPage);
-
-        pageInfo.textContent = `Página ${currentPage} de ${totalPages}`;
-
-        prevBtn.disabled = currentPage === 1;
-        nextBtn.disabled = currentPage === totalPages;
-    };
 
     const renderUsersTable = () => {
         const usersTableBody = document.getElementById('users-table-body');
@@ -1025,12 +1149,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const handleDepartmentFilterChange = () => {
         const selectedDepartmentId = filterDepartment.value ? parseInt(filterDepartment.value) : null;
         const visibleEmployees = getVisibleEmployeesForCurrentUser();
-        populateAttendanceUserFilter(visibleEmployees, selectedDepartmentId);
+        populateEmployeeSelectForReport(filterEmployee, visibleEmployees, selectedDepartmentId);
     };
 
-    // MODIFICACIÓN: populateAttendanceUserFilter acepta departmentId opcional
-    const populateAttendanceUserFilter = (baseVisibleEmployees, departmentId = null) => {
-        filterEmployee.innerHTML = '<option value="">Todos los Empleados</option>';
+    // NUEVO: Función para poblar el selector de empleados para los 3 reportes
+    const populateEmployeeSelectForReport = (selectElement, baseVisibleEmployees, departmentId = null) => {
+        const currentSelection = selectElement.value;
+        selectElement.innerHTML = '<option value="">Todos los Empleados</option>';
         
         let employeesToList = baseVisibleEmployees;
         
@@ -1043,8 +1168,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const option = document.createElement('option');
             option.value = emp.id;
             option.textContent = `${emp.nombres} ${emp.apellido_paterno}`;
-            filterEmployee.appendChild(option);
+            selectElement.appendChild(option);
         });
+        
+        // Restaurar la selección si es posible
+        if (employeesToList.some(e => e.id == currentSelection) || currentSelection === "") {
+             selectElement.value = currentSelection;
+        }
     };
     
     // MODIFICACIÓN: La función ahora acepta 'visibleEmployees' para filtrar los departamentos
@@ -1069,7 +1199,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Restaurar selección si es posible
-        if (visibleDepartments.some(d => d.id == currentSelection)) {
+        if (visibleDepartments.some(d => d.id == currentSelection) || currentSelection === "") {
              selectElement.value = currentSelection;
         }
     };
@@ -1081,7 +1211,7 @@ document.addEventListener('DOMContentLoaded', () => {
         filterDepartment.value = '';
         // MODIFICACIÓN: Repoblar filtro de empleados al limpiar
         const visibleEmployees = getVisibleEmployeesForCurrentUser();
-        populateAttendanceUserFilter(visibleEmployees); 
+        populateEmployeeSelectForReport(filterEmployee, visibleEmployees); 
         filterEmployee.value = '';
         applyFiltersAndRender();
     });
@@ -1132,6 +1262,29 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     exportCsvBtn.addEventListener('click', exportAttendanceToCSV);
+    
+    // CORRECCIÓN LÓGICA DE FILTRADO
+    const getReportFilteredEmployees = (departmentSelect, employeeSelect) => {
+        const baseVisibleEmployees = getVisibleEmployeesForCurrentUser();
+        const departmentId = departmentSelect.value ? parseInt(departmentSelect.value) : null;
+        const employeeId = employeeSelect.value ? parseInt(employeeSelect.value) : null;
+        
+        let filteredEmployees = baseVisibleEmployees;
+
+        if (departmentId) {
+            filteredEmployees = filteredEmployees.filter(e => e.id_departamento === departmentId);
+        }
+
+        if (employeeId) {
+            filteredEmployees = filteredEmployees.filter(e => e.id === employeeId);
+        }
+        
+        // Obtener IDs de empleados con rol 'place' para excluirlos de los reportes
+        const placeEmployeeIds = users.filter(u => u.role === 'place').map(u => u.id_empleado).filter(id => id !== null);
+        
+        // Excluir a los empleados que están marcados como 'place'.
+        return filteredEmployees.filter(e => !placeEmployeeIds.includes(e.id));
+    };
 
     // --- MÓDULO DE GESTIÓN DE USUARIOS ---
     const populateLinkableEmployees = (currentUserToEdit = null) => {
@@ -1394,7 +1547,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const option = document.createElement('option');
                 option.value = emp.id;
                 option.textContent = `${emp.nombres} ${emp.apellido_paterno}`;
-                employeeSelect.appendChild(option);
+                selectElement.appendChild(option);
             });
         }
 
@@ -1753,6 +1906,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('edit-puesto').value = employee.puesto;
         document.getElementById('edit-hora_entrada_oficial').value = employee.hora_entrada_oficial;
         
+        // AÑADIDO: Cargar el estado activo
+        document.getElementById('edit-activo').value = employee.activo;
+
         const deparmentSelect = document.getElementById('edit-id_departamento');
         // MODIFICACIÓN: Pasar la lista completa de empleados para mostrar todos los deptos.
         populateDepartmentSelect(deparmentSelect, employees);
@@ -1812,19 +1968,41 @@ document.addEventListener('DOMContentLoaded', () => {
             showView(navButton.dataset.view);
         }
 
+        // NUEVO: Listener para alternar el estatus de empleado (reemplaza la función de "eliminar" para el flujo normal)
+        if (target.closest('.toggle-employee-status-btn')) {
+            const employeeId = parseInt(target.closest('.toggle-employee-status-btn').dataset.id);
+            const employee = employees.find(emp => emp.id === employeeId);
+            const action = employee.activo == 1 ? 'desactivar' : 'activar';
+            showModal('Confirmar Cambio de Estatus', `¿Seguro que deseas ${action} a ${employee.nombres} ${employee.apellido_paterno}? Esto afectará su capacidad para checar.`, async () => {
+                try {
+                    const response = await fetch(`${API_URL}toggle_employee_status&id=${employeeId}`);
+                    if (!response.ok) throw new Error('Error al cambiar el estatus.');
+                    
+                    const result = await response.json();
+                    
+                    // Actualizar el estado y recargar la vista
+                    await fetchInitialData();
+                    showToast(result.success, 'success');
+                    renderDashboard();
+                } catch (error) { showToast(error.message, 'error'); }
+            });
+        }
+        
+        // Listener original de eliminación (Mantenido solo si el botón se reintroduce)
         if (target.closest('.delete-employee-btn')) {
             const employeeId = parseInt(target.closest('.delete-employee-btn').dataset.id);
             const employee = employees.find(emp => emp.id === employeeId);
-            showModal('Confirmar Eliminación', `¿Seguro que deseas eliminar a ${employee.nombres}?`, async () => {
+            showModal('Confirmar Eliminación PERMANENTE', `ADVERTENCIA: ¿Seguro que deseas eliminar PERMANENTEMENTE a ${employee.nombres} ${employee.apellido_paterno}?`, async () => {
                 try {
                     const response = await fetch(`${API_URL}delete_employee&id=${employeeId}`);
                     if (!response.ok) throw new Error('Error al eliminar.');
                     await fetchInitialData();
-                    showToast('Empleado eliminado.', 'success');
+                    showToast('Empleado eliminado permanentemente.', 'success');
                     renderDashboard();
                 } catch (error) { showToast('Error al eliminar el empleado.', 'error'); }
             });
         }
+
         if (target.closest('.edit-employee-btn')) {
             const employeeId = parseInt(target.closest('.edit-employee-btn').dataset.id);
             const employee = employees.find(emp => emp.id === employeeId);
@@ -1936,17 +2114,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const [year, month] = monthValue.split('-').map(Number);
         const daysInMonth = new Date(year, month, 0).getDate();
         
-        let visibleEmployees = [];
-        if (currentUser.role === 'admin' || currentUser.role === 'director') {
-            visibleEmployees = employees;
-        } else if (currentUser.role === 'manager') {
-            const managerEmployeeId = parseInt(currentUser.id_empleado);
-            const reportIds = employees.filter(e => e.managerId === managerEmployeeId).map(e => e.id);
-            if (managerEmployeeId && !reportIds.includes(managerEmployeeId)) {
-                reportIds.push(managerEmployeeId);
-            }
-            visibleEmployees = employees.filter(e => reportIds.includes(e.id));
-        }
+        // INICIO DE MODIFICACIÓN: FILTRO POR DEPARTAMENTO/EMPLEADO
+        const employeesForReport = getReportFilteredEmployees(monthlyFilterDepartment, monthlyFilterEmployee);
+        // FIN DE MODIFICACIÓN
 
         const monthAttendance = attendance.filter(att => {
             const attDate = new Date(att.checkIn);
@@ -1961,9 +2131,7 @@ document.addEventListener('DOMContentLoaded', () => {
         headerHTML += `<th scope="col" class="px-6 py-3 text-center font-bold">Total Horas</th></tr></thead>`;
         
         let bodyHTML = '<tbody>';
-        visibleEmployees.forEach(emp => {
-            if (users.some(u => u.id_empleado === emp.id && u.role === 'place')) return;
-
+        employeesForReport.forEach(emp => { // Iterar sobre los empleados filtrados
             let totalHours = 0;
             bodyHTML += `<tr class="bg-white border-b hover:bg-gray-50"><td class="sticky-col px-6 py-4 font-medium text-gray-900 whitespace-nowrap">${emp.nombres} ${emp.apellido_paterno}</td>`;
             
@@ -2019,27 +2187,25 @@ document.addEventListener('DOMContentLoaded', () => {
             const response = await fetch(`${API_URL}get_punctuality_report&start=${startDate}&end=${endDate}`);
             if(!response.ok) throw new Error('No se pudo generar el reporte.');
             const reportData = await response.json();
+            
+            punctualityReportData = reportData; // ALMACENAR DATOS
+            
             renderPunctualityTable(reportData, daysInMonth);
+            exportPunctualityCsvBtn.classList.remove('hidden'); // MOSTRAR BOTÓN
         } catch(error) {
             showToast(error.message, 'error');
+            exportPunctualityCsvBtn.classList.add('hidden'); // OCULTAR EN CASO DE ERROR
         }
     });
 
     const renderPunctualityTable = (data, daysInMonth) => {
-        let visibleEmployees = [];
-        if (currentUser.role === 'admin' || currentUser.role === 'director') {
-            visibleEmployees = employees;
-        } else if (currentUser.role === 'manager') {
-            const managerEmployeeId = parseInt(currentUser.id_empleado);
-            const reportIds = employees.filter(e => e.managerId === managerEmployeeId).map(e => e.id);
-            if (managerEmployeeId && !reportIds.includes(managerEmployeeId)) {
-                reportIds.push(managerEmployeeId);
-            }
-            visibleEmployees = employees.filter(e => reportIds.includes(e.id));
-        }
-        const visibleEmployeeNames = visibleEmployees.map(e => `${e.nombres} ${e.apellido_paterno}`);
-        const filteredData = data.filter(report => visibleEmployeeNames.includes(report.name));
-
+        // MODIFICACIÓN: Usar la nueva función de filtro
+        const employeesForReport = getReportFilteredEmployees(punctualityFilterDepartment, punctualityFilterEmployee);
+        const employeesForReportNames = employeesForReport.map(e => `${e.nombres} ${e.apellido_paterno}`);
+        
+        // Filtrar los datos obtenidos del PHP basados en los empleados visibles por filtros
+        const filteredData = data.filter(report => employeesForReportNames.includes(report.name));
+        // FIN DE MODIFICACIÓN
 
         let tableHTML = `<table class="min-w-full text-sm text-left text-gray-500">`;
         let headerHTML = `<thead class="text-xs text-gray-700 uppercase bg-gray-100"><tr><th scope="col" class="sticky-col px-6 py-3">Empleado</th>`;
@@ -2087,12 +2253,106 @@ document.addEventListener('DOMContentLoaded', () => {
         punctualityReportContainer.innerHTML = tableHTML;
     };
     
+    // --- LÓGICA DE EXPORTACIÓN CSV DE PUNTUALIDAD (NUEVA FUNCIÓN) ---
+    const exportPunctualityReportToCSV = () => {
+        if (punctualityReportData.length === 0) {
+            showToast('No hay datos de puntualidad para exportar.', 'info');
+            return;
+        }
+
+        const monthYear = punctualityMonthPicker.value;
+        const [year, month] = monthYear.split('-').map(Number);
+        const daysInMonth = new Date(year, month, 0).getDate();
+        
+        // Obtener la lista de empleados visibles para el reporte actual
+        const employeesForReport = getReportFilteredEmployees(punctualityFilterDepartment, punctualityFilterEmployee);
+        const employeesForReportNames = employeesForReport.map(e => e.nombres + ' ' + e.apellido_paterno);
+
+        let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+        let header = "Empleado";
+        
+        // Generar la cabecera con todos los días del mes
+        for (let i = 1; i <= daysInMonth; i++) {
+            header += `,Día ${i}`;
+        }
+        header += ",Total Retardos,Total Ausencias\r\n";
+        csvContent += header;
+
+        punctualityReportData.forEach(empReport => {
+            // Asegurarse de que solo se exportan los empleados filtrados
+            if (!employeesForReportNames.includes(empReport.name)) return;
+            
+            let row = `"${empReport.name}"`;
+            let totalLates = 0;
+            let totalAbsences = 0;
+            
+            // Iterar sobre los días del mes y extraer el status
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayStr = `${monthYear}-${String(day).padStart(2, '0')}`;
+                const dayData = empReport.days[dayStr];
+                
+                let cellValue = '-';
+                if (dayData) {
+                    switch(dayData.status) {
+                        case 'Puntual':
+                            cellValue = 'Puntual';
+                            break;
+                        case 'Retardo':
+                            cellValue = `${dayData.minutes}m Retardo`;
+                            totalLates++;
+                            break;
+                        case 'Ausencia':
+                            cellValue = 'Ausencia';
+                            totalAbsences++;
+                            break;
+                    }
+                }
+                row += `,"${cellValue}"`;
+            }
+            
+            row += `,${totalLates},${totalAbsences}\r\n`;
+            csvContent += row;
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `Reporte_Puntualidad_${monthYear}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('Reporte de puntualidad exportado.', 'success');
+    };
+    // --- FIN LÓGICA DE EXPORTACIÓN CSV DE PUNTUALIDAD ---
+    
     // --- Carga inicial ---
     loadFaceApiModels();
     checkSession();
+    
+    // Listener para filtros del Dashboard
+    dashboardFilterDepartment.addEventListener('change', () => {
+        const visibleEmployees = getVisibleEmployeesForCurrentUser();
+        const selectedDepartmentId = dashboardFilterDepartment.value ? parseInt(dashboardFilterDepartment.value) : null;
+        populateEmployeeSelectForDashboard(dashboardFilterEmployee, visibleEmployees, selectedDepartmentId);
+        renderDashboard(); 
+    });
+
+    dashboardFilterEmployee.addEventListener('change', () => {
+        renderDashboard(); 
+    });
+    
+    dashboardFilterStatus.addEventListener('change', () => {
+        renderDashboard(); 
+    });
+
+    applyDashboardFiltersBtn.addEventListener('click', () => {
+        renderDashboard(); 
+    });
+
+    // Listener para exportar reporte de puntualidad
+    exportPunctualityCsvBtn.addEventListener('click', exportPunctualityReportToCSV);
 });
 </script>
 
 </body>
 </html>
-

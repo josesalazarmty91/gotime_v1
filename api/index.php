@@ -27,6 +27,7 @@ switch ($action) {
     case 'add_employee': add_employee($pdo); break;
     case 'edit_employee': edit_employee($pdo); break; 
     case 'delete_employee': delete_employee($pdo); break;
+    case 'toggle_employee_status': toggle_employee_status($pdo); break; // NUEVA ACCIÓN
     case 'add_user': add_user($pdo); break;
     case 'edit_user': edit_user($pdo); break;
     case 'delete_user': delete_user($pdo); break;
@@ -109,11 +110,12 @@ function get_session() {
  */
 function get_initial_data($pdo) {
     try {
-        // MEJORA: Se añade un LEFT JOIN a facial_descriptors para saber si un empleado tiene registro biométrico.
+        // MEJORA: Se añade e.activo y se mantiene el LEFT JOIN a facial_descriptors.
         $employees_sql = "
             SELECT 
                 e.*, 
                 d.nombre as departamento,
+                e.activo, -- AÑADIDO: Estatus de Activo
                 CASE WHEN f.id_empleado IS NOT NULL THEN 1 ELSE 0 END AS has_biometric
             FROM empleados e 
             LEFT JOIN departamentos d ON e.id_departamento = d.id
@@ -217,13 +219,20 @@ function edit_employee($pdo) {
         $managerId = !empty($_POST['managerId']) ? (int)$_POST['managerId'] : null;
         $id_departamento = !empty($_POST['id_departamento']) ? (int)$_POST['id_departamento'] : null;
         $hora_entrada_oficial = !empty($_POST['hora_entrada_oficial']) ? $_POST['hora_entrada_oficial'] : '09:00:00';
-        
+        $activo = isset($_POST['activo']) ? (int)$_POST['activo'] : null; // AÑADIDO: Obtener estado
+
         $params = [$_POST['nombres'], $_POST['apellido_paterno'], $id_departamento, $_POST['puesto'], $hora_entrada_oficial, $managerId];
         $sql = "UPDATE empleados SET nombres = ?, apellido_paterno = ?, id_departamento = ?, puesto = ?, hora_entrada_oficial = ?, managerId = ?";
         
         if ($photo_path) {
             $sql .= ", fotografia = ?";
             $params[] = $photo_path;
+        }
+        
+        // AÑADIDO: Actualizar estado si se recibe
+        if ($activo !== null) {
+            $sql .= ", activo = ?";
+            $params[] = $activo;
         }
         
         $sql .= " WHERE id = ?";
@@ -240,6 +249,37 @@ function edit_employee($pdo) {
 
     } catch (PDOException $e) {
         http_response_code(500); echo json_encode(['error' => 'Error al actualizar el empleado: ' . $e->getMessage()]);
+    }
+}
+
+/**
+ * Alterna el estado activo/inactivo de un empleado.
+ * @param PDO $pdo Instancia de la conexión a la base de datos.
+ */
+function toggle_employee_status($pdo) {
+    $id = (int)$_GET['id'];
+    try {
+        // 1. Obtener el estado actual
+        $stmt_select = $pdo->prepare("SELECT activo FROM empleados WHERE id = ?");
+        $stmt_select->execute([$id]);
+        $employee = $stmt_select->fetch();
+
+        if (!$employee) {
+            http_response_code(404); echo json_encode(['error' => 'Empleado no encontrado.']); return;
+        }
+
+        // 2. Calcular el nuevo estado (Alternar 1 a 0, 0 a 1)
+        $new_status = $employee['activo'] == 1 ? 0 : 1;
+
+        // 3. Actualizar el estado
+        $stmt_update = $pdo->prepare("UPDATE empleados SET activo = ? WHERE id = ?");
+        $stmt_update->execute([$new_status, $id]);
+
+        $message = $new_status == 1 ? 'activado' : 'desactivado';
+        echo json_encode(['success' => "Empleado {$message} con éxito.", 'new_status' => $new_status]);
+
+    } catch (PDOException $e) {
+        http_response_code(500); echo json_encode(['error' => 'Error al actualizar el estado del empleado: ' . $e->getMessage()]);
     }
 }
 
