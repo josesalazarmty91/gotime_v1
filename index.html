@@ -130,6 +130,39 @@
         .prose li {
             margin-bottom: 0.5em;
         }
+        /* Estilos específicos para el chat */
+        #chat-window {
+            height: 60vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .chat-bubble {
+            max-width: 85%;
+            padding: 0.75rem 1rem;
+            border-radius: 1.25rem;
+            word-wrap: break-word;
+        }
+        .user-message {
+            align-self: flex-end;
+            background-color: #4f46e5;
+            color: white;
+            border-bottom-right-radius: 0.25rem;
+        }
+        .ai-message {
+            align-self: flex-start;
+            background-color: #e5e7eb;
+            color: #1f2937;
+            border-bottom-left-radius: 0.25rem;
+        }
+        .ai-message .source-link {
+             color: #4f46e5;
+             font-size: 0.75rem;
+             display: block;
+             margin-top: 0.5rem;
+             text-decoration: underline;
+        }
     </style>
 </head>
 <body class="antialiased text-slate-800">
@@ -167,6 +200,7 @@
                 <nav class="flex items-center space-x-6">
                     <button data-view="dashboard" class="nav-button text-indigo-600 font-semibold hover:text-indigo-800 transition">Dashboard</button>
                     <button id="reports-nav-btn" data-view="reports" class="nav-button text-indigo-600 font-semibold hover:text-indigo-800 transition">Reportes</button>
+                    <button data-view="hr-chat" class="nav-button text-indigo-600 font-semibold hover:text-indigo-800 transition">Asistente RR.HH.</button> <!-- NUEVO BOTÓN CHAT -->
                     <button id="logout-btn" class="bg-slate-200 text-slate-800 px-4 py-2 rounded-lg hover:bg-slate-300 transition text-sm font-medium">Cerrar Sesión</button>
                 </nav>
             </div>
@@ -255,9 +289,59 @@
             </section>
 
 
+            <!-- VISTA: CHAT CON ASISTENTE DE RR.HH. (Nueva Vista) -->
+            <section id="view-hr-chat" class="view">
+                <div class="max-w-xl mx-auto bg-white rounded-xl shadow-lg flex flex-col" style="height: 80vh;">
+                    <div class="p-4 border-b border-gray-200">
+                        <h2 class="text-xl font-bold text-gray-800">Asistente de RR.HH. (Gemini)</h2>
+                        <p class="text-sm text-gray-500">Pregunte sobre políticas, ausentismo o asistencia.</p>
+                    </div>
+                    
+                    <!-- Ventana de Chat -->
+                    <div id="chat-window" class="p-4 flex-grow space-y-4">
+                        <div class="chat-bubble ai-message">¡Hola! Soy tu asistente de RR.HH. impulsado por Gemini. ¿En qué puedo ayudarte hoy? Puedes preguntar sobre políticas, datos de la empresa o cualquier consulta de personal.</div>
+                    </div>
+
+                    <!-- Formulario de Entrada de Chat -->
+                    <form id="chat-form" class="p-4 border-t border-gray-200 flex space-x-3">
+                        <input type="text" id="chat-input" placeholder="Escribe tu pregunta..." required class="flex-grow px-4 py-2 bg-gray-100 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="submit" id="chat-send-btn" class="bg-indigo-600 text-white p-3 rounded-full hover:bg-indigo-700 transition disabled:bg-gray-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+
             <!-- VISTA: REPORTES -->
             <section id="view-reports" class="view">
                 <div class="px-4 py-6 sm:px-0">
+                    <!-- Reporte de Patrones de Asistencia (NUEVO REPORTE) -->
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-10">
+                        <div class="p-6 border-b border-gray-200">
+                            <h3 class="text-xl leading-6 font-bold text-gray-900">Gráfico de Patrones de Asistencia</h3>
+                        </div>
+                         <div class="p-6 bg-gray-50 flex flex-wrap gap-4 items-end">
+                            <div>
+                                <label for="pattern-month-picker" class="block text-sm font-medium text-gray-700">Seleccionar Mes</label>
+                                <input type="month" id="pattern-month-picker" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label for="pattern-filter-department" class="block text-sm font-medium text-gray-700">Departamento</label>
+                                <select id="pattern-filter-department" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></select>
+                            </div>
+                            <div>
+                                <label for="pattern-filter-employee" class="block text-sm font-medium text-gray-700">Empleado</label>
+                                <select id="pattern-filter-employee" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></select>
+                            </div>
+                            <button id="generate-pattern-chart-btn" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-semibold">Generar Gráfico</button>
+                        </div>
+                        <div id="pattern-chart-container" class="p-6">
+                             <canvas id="patternChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    
                     <!-- Reporte de Puntualidad -->
                     <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-10">
                         <div class="p-6 border-b border-gray-200">
@@ -276,7 +360,7 @@
                             </div>
                             <div id="punctuality-employee-filter-container">
                                 <label for="punctuality-filter-employee" class="block text-sm font-medium text-gray-700">Empleado</label>
-                                <select id="punctuality-filter-employee" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                <select id="punctuality-filter-employee" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                                 </select>
                             </div>
                             <!-- FIN DEL CAMBIO -->
@@ -304,12 +388,12 @@
                             <!-- INICIO DEL CAMBIO: Filtros de Reporte Mensual -->
                             <div id="monthly-department-filter-container">
                                 <label for="monthly-filter-department" class="block text-sm font-medium text-gray-700">Departamento</label>
-                                <select id="monthly-filter-department" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                <select id="monthly-filter-department" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                                 </select>
                             </div>
                             <div id="monthly-employee-filter-container">
                                 <label for="monthly-filter-employee" class="block text-sm font-medium text-gray-700">Empleado</label>
-                                <select id="monthly-filter-employee" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                <select id="monthly-filter-employee" class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                                 </select>
                             </div>
                             <!-- FIN DEL CAMBIO -->
@@ -659,7 +743,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- ESTADO DE LA APLICACIÓN ---
     const API_URL = 'https://grupoamalgama.com.mx/gotime/api/?action=';
     const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=`;
-    const apiKey = "AIzaSyBnW_ole6SbUTFzKMw7O9BCDmFfhytYho8"; // La clave será manejada por el canvas en ejecución.
+    const apiKey = "AIzaSyDE7BVcxjc0UChYMPOepm2h8rG0BGgZyE4"; // La clave será manejada por el canvas en ejecución.
 
     let currentUser = null; 
     let attendanceChart = null;
@@ -674,6 +758,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let recognitionStream = null;
     let modelsLoaded = false;
     let isDetecting = false;
+    let chatHistory = []; // Historial de la conversación para el chatbot
 
     let currentPage = 1;
     const recordsPerPage = 10;
@@ -682,6 +767,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const CONFIRMATION_THRESHOLD = 3; 
     
     let punctualityReportData = []; // NUEVO: Almacena los datos del reporte de puntualidad para la exportación.
+    let patternChart = null; // Variable para la nueva gráfica
 
     // --- ELEMENTOS DEL DOM ---
     const loginView = document.getElementById('login-view');
@@ -713,6 +799,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const punctualityFilterEmployee = document.getElementById('punctuality-filter-employee');
     const monthlyFilterDepartment = document.getElementById('monthly-filter-department');
     const monthlyFilterEmployee = document.getElementById('monthly-filter-employee');
+    
+    // Filtros del nuevo reporte
+    const patternMonthPicker = document.getElementById('pattern-month-picker');
+    const patternFilterDepartment = document.getElementById('pattern-filter-department');
+    const patternFilterEmployee = document.getElementById('pattern-filter-employee');
+    const generatePatternChartBtn = document.getElementById('generate-pattern-chart-btn');
 
     // NUEVOS ELEMENTOS PARA FILTROS DEL DASHBOARD
     const dashboardFilterDepartment = document.getElementById('dashboard-filter-department');
@@ -726,11 +818,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const analysisPlaceholder = document.getElementById('analysis-placeholder');
     const analysisLoading = document.getElementById('analysis-loading');
     const analysisContent = document.getElementById('analysis-content');
+    
+    // ELEMENTOS DEL CHATBOT
+    const chatWindow = document.getElementById('chat-window');
+    const chatInput = document.getElementById('chat-input');
+    const chatForm = document.getElementById('chat-form');
+    const chatSendBtn = document.getElementById('chat-send-btn');
 
     // --- INICIALIZACIÓN Y SESIÓN ---
     const loadFaceApiModels = async () => {
         if (modelsLoaded) return;
         const MODEL_URL = 'https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js@0.22.2/weights';
+        
         try {
             showToast('Cargando modelos de IA...', 'info');
             await Promise.all([
@@ -743,13 +842,18 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast('Modelos de IA listos.', 'success');
         } catch (error) {
             console.error("Error al cargar los modelos de IA:", error);
-            showToast("Error crítico: No se pudieron cargar los modelos de IA.", "error");
+            showToast("Error crítico: No se pudieron cargar los modelos de IA. La cámara no funcionará.", "error");
         }
     };
 
     const checkSession = async () => {
         try {
             const response = await fetch(API_URL + 'get_session');
+            
+            if (!response.ok) {
+                 const errorText = await response.text();
+                 throw new Error(`Fallo de conexión o servidor al obtener sesión: ${response.status}. Respuesta: ${errorText.substring(0, 50)}...`);
+            }
             const data = await response.json();
             if (data.loggedIn) {
                 currentUser = data.user;
@@ -760,6 +864,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (error) {
             console.error('Error de sesión:', error);
+            showToast(`Fallo al iniciar sesión automáticamente. ${error.message}`, 'error');
             loginView.classList.remove('hidden');
         }
     };
@@ -775,7 +880,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 id: parseInt(emp.id), 
                 managerId: emp.managerId ? parseInt(emp.managerId) : null, 
                 id_departamento: emp.id_departamento ? parseInt(emp.id_departamento) : null,
-                activo: parseInt(emp.activo) // AÑADIDO: Estado Activo
+                activo: parseInt(emp.activo)
             }));
             users = data.users.map(u => ({...u, id: parseInt(u.id), id_empleado: u.id_empleado ? parseInt(u.id_empleado) : null }));
             attendance = data.attendance.map(att => ({
@@ -829,7 +934,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             const result = await response.json();
-            if (!response.ok) throw new Error(result.error || 'Error desconocido');
+            // MEJORA DEBUGGING: Muestra el error del backend si la respuesta no es OK
+            if (!response.ok) throw new Error(result.error || 'Error desconocido del servidor al iniciar sesión');
 
             currentUser = result.user;
             await fetchInitialData();
@@ -859,7 +965,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (viewId === 'scanner') startScanner();
         if (viewId === 'facial-checker') startFaceChecker();
-        if (viewId === 'facial-enrollment') startFaceEnrollment();
+        // Carga de modelos al ir a vistas de IA/Cámara
+        if (viewId === 'facial-enrollment') startFaceEnrollment(); 
         if (viewId === 'dashboard') renderDashboard();
         if (viewId === 'reports') renderReportsView();
         if (viewId === 'register') {
@@ -967,31 +1074,38 @@ document.addEventListener('DOMContentLoaded', () => {
         const today = new Date();
         const year = today.getFullYear();
         const month = (today.getMonth() + 1).toString().padStart(2, '0');
-        monthPicker.value = `${year}-${month}`;
-        punctualityMonthPicker.value = `${year}-${month}`;
-
+        
+        // Inicializar selectores de mes si están vacíos
+        if (!monthPicker.value) monthPicker.value = `${year}-${month}`;
+        if (!punctualityMonthPicker.value) punctualityMonthPicker.value = `${year}-${month}`;
+        if (!patternMonthPicker.value) patternMonthPicker.value = `${year}-${month}`; // NUEVO MES DE REPORTE
+        
         // Ocultar botón de exportar puntualidad al cambiar de vista
         exportPunctualityCsvBtn.classList.add('hidden');
-
-        // MODIFICACIÓN: Poblar los filtros inicialmente
-        const initialVisibleEmployees = getVisibleEmployeesForCurrentUser();
-        populateDepartmentSelect(filterDepartment, initialVisibleEmployees, true);
         
-        // --- CORRECCIÓN: Usar la función con el nombre correcto ---
+        // --- INICIALIZACIÓN DE FILTROS DE REPORTE ---
+        const initialVisibleEmployees = getVisibleEmployeesForCurrentUser();
+        
+        // Filtros de Registros Detallados
+        populateDepartmentSelect(filterDepartment, initialVisibleEmployees, true);
         populateEmployeeSelectForReport(filterEmployee, initialVisibleEmployees, null); 
-        // --- FIN CORRECCIÓN ---
-
-        // NUEVO: Inicializar filtros de Reporte Mensual
+        
+        // Filtros de Reporte Mensual
         populateDepartmentSelect(monthlyFilterDepartment, initialVisibleEmployees, true);
         populateEmployeeSelectForReport(monthlyFilterEmployee, initialVisibleEmployees, null);
         
-        // NUEVO: Inicializar filtros de Reporte de Puntualidad
+        // Filtros de Reporte de Puntualidad
         populateDepartmentSelect(punctualityFilterDepartment, initialVisibleEmployees, true);
         populateEmployeeSelectForReport(punctualityFilterEmployee, initialVisibleEmployees, null);
         
-        // NUEVO: Asignar listeners de cambio para los filtros de departamento de los reportes
+        // Filtros del NUEVO Reporte de Patrones
+        populateDepartmentSelect(patternFilterDepartment, initialVisibleEmployees, true);
+        populateEmployeeSelectForReport(patternFilterEmployee, initialVisibleEmployees, null);
+        
+        // Asignar listeners de cambio para los filtros de departamento de los reportes
         monthlyFilterDepartment.addEventListener('change', () => populateEmployeeSelectForReport(monthlyFilterEmployee, initialVisibleEmployees, monthlyFilterDepartment.value ? parseInt(monthlyFilterDepartment.value) : null));
         punctualityFilterDepartment.addEventListener('change', () => populateEmployeeSelectForReport(punctualityFilterEmployee, initialVisibleEmployees, punctualityFilterDepartment.value ? parseInt(punctualityFilterDepartment.value) : null));
+        patternFilterDepartment.addEventListener('change', () => populateEmployeeSelectForReport(patternFilterEmployee, initialVisibleEmployees, patternFilterDepartment.value ? parseInt(patternFilterDepartment.value) : null));
 
 
         applyFiltersAndRender(); // Renderizar tabla y gráfica inicial
@@ -1087,7 +1201,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? `<span title="Registro biométrico completo" class="ml-2 inline-block text-green-500"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944a11.954 11.954 0 007.834 3.055a1.944 1.944 0 011.944 1.944v9.012a1.944 1.944 0 01-1.944 1.944c-3.183 0-6.14-1.241-8.334-3.282a11.954 11.954 0 01-8.334 3.282A1.944 1.944 0 010 15.955V6.943a1.944 1.944 0 011.944-1.944c.044 0 .087.002.13.005zM10 13a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" /></svg></span>` 
                 : '';
                 
-            // INICIO DEL CAMBIO: ESTATUS ACTIVO Y BOTÓN DE ACCIÓN
+            // ESTATUS ACTIVO Y BOTÓN DE ACCIÓN
             const statusLabel = emp.activo == 1 
                 ? `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Activo</span>`
                 : `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Inactivo</span>`;
@@ -1098,7 +1212,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     `<button data-id="${emp.id}" class="toggle-employee-status-btn text-orange-600 hover:text-orange-800 font-semibold">Desactivar</button>` :
                     `<button data-id="${emp.id}" class="toggle-employee-status-btn text-green-600 hover:text-green-800 font-semibold">Activar</button>`)
                 : '';
-            // FIN DEL CAMBIO
             
             row.innerHTML = `
                 <td class="px-6 py-4 whitespace-nowrap">
@@ -1646,10 +1759,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const startFaceEnrollment = async () => {
         if (!modelsLoaded) {
             showToast("Los modelos de IA aún no están cargados. Espera un momento...", "info");
-            // MODIFICACIÓN: Esperar a que los modelos carguen si no lo están.
-            // Esto evita la "race condition" de intentar usar la IA antes de que esté lista.
-            await loadFaceApiModels();
-            showToast("Modelos de IA listos. Ya puedes continuar.", "success");
+            // CORRECCIÓN: Llamar a la carga de modelos aquí también
+            await loadFaceApiModels(); 
         }
         
         const employeeSelect = document.getElementById('enroll-employee-select');
@@ -1691,9 +1802,10 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             enrollmentStream = await navigator.mediaDevices.getUserMedia({ video: {} });
             video.srcObject = enrollmentStream;
+            showToast("Cámara iniciada. Por favor, posicione su rostro.", "info");
         } catch (err) {
             console.error("Error al acceder a la cámara:", err);
-            showToast("No se pudo acceder a la cámara.", "error");
+            showToast("No se pudo acceder a la cámara. Asegúrese de usar HTTPS o localhost.", "error");
             document.getElementById('enroll-camera-container').classList.add('hidden');
         }
     }
@@ -1701,7 +1813,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const startFaceChecker = async () => {
         if (!modelsLoaded) {
             showToast("Los modelos de IA aún no están cargados.", "info");
-            return;
+             // CORRECCIÓN: Llamar a la carga de modelos aquí también
+            await loadFaceApiModels();
         }
 
         const labeledFaceDescriptors = await Promise.all(
@@ -1998,6 +2111,103 @@ Genera un reporte que contenga las siguientes secciones obligatorias:
         } finally {
             analysisLoading.classList.add('hidden');
             runAnalysisBtn.disabled = false;
+        }
+    });
+    
+    // --- LÓGICA DEL CHATBOT ---
+    const renderMessage = (role, text, sources = []) => {
+        const bubble = document.createElement('div');
+        bubble.classList.add('chat-bubble', role === 'user' ? 'user-message' : 'ai-message');
+        
+        let content = text;
+
+        if (role === 'ai') {
+             // Reemplazar saltos de línea con <br> para un formato de chat simple
+            content = content.replace(/\n/g, '<br>');
+            
+            if (sources.length > 0) {
+                const sourceList = sources.map(s => `<a href="${s.uri}" target="_blank" class="source-link">Fuente: ${s.title}</a>`).join('');
+                content += `<div class="mt-2 text-xs font-medium border-t border-gray-300 pt-1">${sourceList}</div>`;
+            }
+        }
+        
+        bubble.innerHTML = content;
+        chatWindow.appendChild(bubble);
+        chatWindow.scrollTop = chatWindow.scrollHeight; // Scroll al final
+    };
+    
+    const handleChatQuery = async (query) => {
+        renderMessage('user', query);
+        chatInput.value = '';
+        chatSendBtn.disabled = true;
+
+        // Añadir mensaje de carga de la IA
+        const loadingBubble = document.createElement('div');
+        loadingBubble.classList.add('chat-bubble', 'ai-message', 'ai-loading');
+        loadingBubble.innerHTML = '<span class="animate-pulse">Escribiendo respuesta...</span>';
+        chatWindow.appendChild(loadingBubble);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+
+        try {
+            // 1. Añadir el mensaje del usuario al historial
+            chatHistory.push({ role: "user", parts: [{ text: query }] });
+            
+            // 2. Preparar el payload para la API de Gemini (usando Google Search Grounding)
+            const systemPrompt = "Eres un asistente de Recursos Humanos amable, conciso y profesional. Responde preguntas sobre políticas de RR.HH. y temas de personal. Utiliza fuentes si la información es genérica o legal. Muestra fuentes al final de la respuesta si las utilizas.";
+            
+            const payload = {
+                contents: chatHistory,
+                tools: [{ "google_search": {} }], // Activar Google Search Grounding
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+            
+            // 3. Llamar a la API de Gemini
+            const response = await fetch(GEMINI_API_URL + apiKey, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(`API Error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
+            }
+
+            const result = await response.json();
+            const candidate = result.candidates?.[0];
+            const aiText = candidate?.content?.parts?.[0]?.text || "Lo siento, no pude generar una respuesta.";
+            
+            // 4. Extraer fuentes (citations)
+            let sources = [];
+            const groundingMetadata = candidate?.groundingMetadata;
+            if (groundingMetadata && groundingMetadata.groundingAttributions) {
+                sources = groundingMetadata.groundingAttributions.map(attribution => ({
+                    uri: attribution.web?.uri,
+                    title: attribution.web?.title,
+                })).filter(source => source.uri && source.title);
+            }
+            
+            // 5. Actualizar el historial con la respuesta de la IA
+            chatHistory.push({ role: "model", parts: [{ text: aiText }] });
+            
+            // 6. Remover la burbuja de carga y mostrar el mensaje final
+            loadingBubble.remove();
+            renderMessage('ai', aiText, sources);
+
+        } catch (error) {
+            console.error("Error en el chatbot:", error);
+            loadingBubble.remove();
+            renderMessage('ai', `Lo siento, ocurrió un error: ${error.message}.`);
+        } finally {
+            chatSendBtn.disabled = false;
+        }
+    };
+    
+    chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const query = chatInput.value.trim();
+        if (query) {
+            handleChatQuery(query);
         }
     });
 
@@ -2563,9 +2773,150 @@ Genera un reporte que contenga las siguientes secciones obligatorias:
     };
     // --- FIN LÓGICA DE EXPORTACIÓN CSV DE PUNTUALIDAD ---
     
-    // --- Carga inicial ---
-    loadFaceApiModels();
-    checkSession();
+    // --- LÓGICA DEL NUEVO GRÁFICO DE PATRONES ---
+    const generateUniqueColor = (index) => {
+        const colors = [
+            'rgba(79, 70, 229, 1)',  // Indigo
+            'rgba(13, 148, 136, 1)', // Teal
+            'rgba(234, 88, 12, 1)',  // Orange
+            'rgba(217, 70, 239, 1)', // Fuchsia
+            'rgba(34, 197, 94, 1)',  // Green
+            'rgba(59, 130, 246, 1)', // Blue
+        ];
+        return colors[index % colors.length];
+    }
+    
+    const generatePatternChart = () => {
+        const monthValue = patternMonthPicker.value;
+        if (!monthValue) {
+            showToast('Por favor, selecciona un mes.', 'info');
+            return;
+        }
+        const [year, month] = monthValue.split('-').map(Number);
+        const daysInMonth = new Date(year, month, 0).getDate();
+        
+        // 1. Obtener empleados a graficar (filtrados)
+        const employeesToChart = getReportFilteredEmployees(patternFilterDepartment, patternFilterEmployee);
+        
+        if (employeesToChart.length === 0) {
+             document.getElementById('pattern-chart-container').innerHTML = '<p class="text-center py-10 text-gray-500">No hay empleados activos que coincidan con los filtros para generar el gráfico.</p>';
+             if (patternChart) patternChart.destroy();
+             return;
+        }
+        
+        // 2. Preparar el dataset
+        const attendanceForMonth = attendance.filter(att => {
+            const attDate = att.checkIn;
+            return attDate && attDate.getFullYear() === year && (attDate.getMonth() + 1) === month;
+        });
+        
+        const datasets = [];
+        const employeeLabels = employeesToChart.map(e => `${e.nombres} ${e.apellido_paterno}`);
+        
+        employeesToChart.forEach((emp, index) => {
+            const employeeId = emp.id;
+            const employeeName = employeeLabels[index];
+            const color = generateUniqueColor(index);
+
+            // Valores de tiempo de entrada por día
+            const dataPoints = [];
+            
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayRecords = attendanceForMonth.filter(att => {
+                    const attDate = att.checkIn;
+                    return att.employeeId === employeeId && attDate.getDate() === day;
+                });
+                
+                // SOLO graficar Entradas
+                if (dayRecords.length > 0) {
+                    const checkIn = dayRecords[0].checkIn;
+                    // Convertir hora a valor flotante (e.g., 9:30 AM -> 9.5)
+                    const floatHour = checkIn.getHours() + checkIn.getMinutes() / 60;
+                    dataPoints.push({ x: day, y: floatHour });
+                } else {
+                    // No añadir punto si no hay registro (o añadir null si se quiere romper la línea)
+                     dataPoints.push({ x: day, y: NaN }); 
+                }
+            }
+            
+            // Determinar si mostrar línea: solo si se está viendo un solo empleado
+            const shouldShowLine = employeesToChart.length === 1 && !patternFilterEmployee.value;
+
+            datasets.push({
+                label: employeeName,
+                data: dataPoints,
+                borderColor: color,
+                backgroundColor: color.replace('1)', '0.5)'), // Versión semi-transparente para el punto
+                pointRadius: 6,
+                pointHoverRadius: 8,
+                borderWidth: shouldShowLine ? 3 : 1, 
+                fill: false,
+                tension: 0.1,
+                showLine: shouldShowLine, 
+            });
+        });
+
+        // 3. Configuración del gráfico
+        const ctx = document.getElementById('patternChart').getContext('2d');
+        if (patternChart) patternChart.destroy();
+
+        const labelsX = Array.from({ length: daysInMonth }, (_, i) => i + 1);
+        
+        // Configuración de escalas Y: Mapear valores flotantes a horas del día (6:00 a 18:00)
+        const labelsY = Array.from({ length: 13 }, (_, i) => `${i + 6}:00`);
+        const ticksY = Array.from({ length: 13 }, (_, i) => i + 6);
+        
+        patternChart = new Chart(ctx, {
+            type: 'scatter', // Scatter para puntos individuales, la línea se controla con showLine
+            data: {
+                labels: labelsX,
+                datasets: datasets,
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: { display: true, text: `Patrones de Entrada - ${monthValue}` },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const yValue = context.parsed.y;
+                                const hours = Math.floor(yValue);
+                                const minutes = Math.round((yValue - hours) * 60);
+                                return `${context.dataset.label}: ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        type: 'linear',
+                        position: 'bottom',
+                        title: { display: true, text: 'Día del Mes' },
+                        min: 0.5,
+                        max: daysInMonth + 0.5,
+                        ticks: { stepSize: 1 }
+                    },
+                    y: {
+                        type: 'linear',
+                        reverse: true, // Queremos que 6:00 esté arriba
+                        title: { display: true, text: 'Hora de Entrada' },
+                        min: 6,
+                        max: 18,
+                        ticks: { 
+                            stepSize: 1,
+                            callback: function(value) {
+                                return `${value}:00`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        document.getElementById('pattern-chart-container').style.height = '600px'; // Ajustar altura para mejor visualización
+    };
+
+    // --- EVENT LISTENERS GENERALES ---
     
     // Listener para filtros del Dashboard
     dashboardFilterDepartment.addEventListener('change', () => {
@@ -2587,8 +2938,20 @@ Genera un reporte que contenga las siguientes secciones obligatorias:
         renderDashboard(); 
     });
 
+    // Listener para filtros del NUEVO REPORTE DE PATRONES
+    generatePatternChartBtn.addEventListener('click', generatePatternChart);
+    patternFilterDepartment.addEventListener('change', () => {
+        const visibleEmployees = getVisibleEmployeesForCurrentUser();
+        const selectedDepartmentId = patternFilterDepartment.value ? parseInt(patternFilterDepartment.value) : null;
+        populateEmployeeSelectForReport(patternFilterEmployee, visibleEmployees, selectedDepartmentId);
+    });
+    
     // Listener para exportar reporte de puntualidad
     exportPunctualityCsvBtn.addEventListener('click', exportPunctualityReportToCSV);
+    
+    // --- LÓGICA DE INICIALIZACIÓN ---
+    loadFaceApiModels();
+    checkSession();
 });
 </script>
 
